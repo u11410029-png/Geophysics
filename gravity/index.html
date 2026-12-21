@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>重力測勘資料處理｜地球物理通論 作業十二</title>
+<meta name="description" content="Scintrex CG-6 重力測勘：15 站次、75 筆讀值、漂移改正、錨點剖面、零長彈簧與布蓋異常、+0.2 mGal 問題討論。">
+<meta name="theme-color" content="#f8f0df">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="subpage">
+<a class="skip-link" href="#main">跳至主要內容</a>
+<div class="top-progress" id="topProgress" aria-hidden="true"></div>
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html" aria-label="回地球物理通論期末作品集">
+      <span class="brand-seal" aria-hidden="true">物</span>
+      <span>地球物理通論<small>期末作品集 · 陳傳恩</small></span>
+    </a>
+    <nav class="nav-links" aria-label="網站導覽">
+      <a class="nav-link" href="../index.html">作品集首頁</a>
+      <a class="nav-link" href="../index.html#works">五份作品</a>
+      <a class="nav-link" href="../index.html#video">統整影片</a>
+      <a class="nav-link" href="../index.html#model3d">3D 模型</a>
+      <a class="nav-link" href="../index.html#ai">AI 軌跡</a>
+      <a class="nav-link" href="../index.html#files">檔案索引</a>
+    </nav>
+    <a class="nav-cta" href="../index.html#works">← 回五份作品</a>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <nav class="crumb" aria-label="路徑">
+    <a href="../index.html">作品集總覽</a><span aria-hidden="true">›</span><span>作品四 · 重力作業十二</span>
+  </nav>
+
+  <header class="page-head">
+    <p class="kicker">Work 04 · Gravity Survey Data Processing — Assignment 12</p>
+    <h1>重力測勘資料處理 <span class="hl">作業十二</span></h1>
+    <p class="page-lead">地球物理通論 · 陳傳恩（地生二）· 指導：陳達毅 博士。實驗日期：2026-12-02。用 Scintrex CG-6 相對重力儀量測微小的重力變化：15 站次、75 筆讀值，91.65 分鐘後回測起點，以閉合差求漂移率並逐站改正；再追問「後段多 0.2 mGal 是為什麼」。</p>
+    <div class="page-meta">
+      <span class="tag blue">Scintrex CG-6 Autograv #145</span>
+      <span class="tag green">2026-12-02 · 碎石步道</span>
+      <span class="tag gold">15 站次 · 75 筆讀值</span>
+      <span class="tag red">缺：逐站原始 xlsx</span>
+    </div>
+    <nav class="sub-nav" aria-label="本頁章節">
+      <a href="#process">01 實驗過程</a>
+      <a href="#instrument">02 儀器介紹</a>
+      <a href="#processing">03 實驗資料處理</a>
+      <a href="#discussion">04 問題討論</a>
+      <a href="#reflection">05 實驗心得</a>
+      <a href="#ai-log">06 AI 對話紀錄</a>
+    </nav>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi"><b>15 站次 · 75 筆</b><span>每站 5 筆、30 秒間隔</span></div>
+    <div class="kpi"><b>+0.00424 mGal</b><span>閉合差（0′ − 0）</span></div>
+    <div class="kpi"><b>91.65 分鐘</b><span>回測時距 5,499 秒</span></div>
+    <div class="kpi"><b>47 倍</b><span>0.2 mGal 是閉合差的 47 倍</span></div>
+  </div>
+
+  <!-- 01 -->
+  <section id="process">
+    <div class="card tape">
+      <div class="panel-title"><span class="panel-no">01</span><h2>實驗過程</h2></div>
+      <p>沿碎石步道布設測線 <b>0 → 2 → 4 → … → 26 → 0′</b>，每站以 Scintrex CG-6 讀值 5 筆、間隔 30 秒，共 15 個設站序、75 筆讀值；全程 01:54:43–03:26:22，91.65 分鐘後回測起點 0′，以閉合差檢查儀器漂移。原表標記 6 站各有 1 筆存疑讀值（測站 2、8、10、14、18、26）。</p>
+      <svg viewBox="0 0 660 84" role="img" aria-label="重力測線示意：0 到 26 號站，再回測 0′" style="width:100%;height:auto;max-width:660px;display:block;margin:8px auto 4px">
+        <line x1="34" y1="36" x2="626" y2="36" stroke="#c9b48c" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/>
+        <circle cx="34" cy="36" r="9" fill="#b54a32"/>
+        <circle cx="150" cy="36" r="6" fill="#b54a32"/>
+        <circle cx="266" cy="36" r="6" fill="#d39a36"/>
+        <circle cx="382" cy="36" r="6" fill="#3e7b61"/>
+        <circle cx="498" cy="36" r="6" fill="#b54a32"/>
+        <circle cx="614" cy="36" r="6" fill="#b54a32"/>
+        <circle cx="626" cy="36" r="9" fill="#2e6e87"/>
+        <g font-size="14" fill="#544637" text-anchor="middle" font-weight="700">
+          <text x="34" y="64">0</text><text x="150" y="64">2</text><text x="266" y="64">…</text><text x="382" y="64">…</text><text x="498" y="64">…</text><text x="614" y="64">26</text><text x="628" y="64" fill="#22566b">0′</text>
+        </g>
+        <text x="330" y="18" font-size="13" fill="#84735f" text-anchor="middle">去程 0 → 26（15 站次 · 每站 5 筆）　回測 0′ · 91.65 分鐘後（5,499 秒）</text>
+      </svg>
+      <div class="callout red" style="margin-top:8px"><b>資料品質第一道把關：</b>原表標記 6 站各有 1 筆存疑讀值（測站 2、8、10、14、18、26）。</div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="instrument">
+    <div class="card">
+      <div class="panel-title"><span class="panel-no">02</span><h2>儀器介紹</h2></div>
+      <p><b>Scintrex CG-6 Autograv #145</b>：相對重力儀，石英彈簧加靜電回授；解析度 0.001 mGal、廠商重複性 &lt; 0.005 mGal。相對重力儀量的是「差異」而非絕對值，所以回測閉合與漂移改正不可省略。</p>
+      <div class="chip-row" style="margin-top:10px">
+        <span class="tag blue">石英彈簧 ＋ 靜電回授</span>
+        <span class="tag gold">解析度 0.001 mGal</span>
+        <span class="tag green">廠商重複性 &lt; 0.005 mGal</span>
+        <span class="tag">相對重力儀 · 量差異不是絕對值</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="processing">
+    <div class="card tape">
+      <div class="panel-title"><span class="panel-no">03</span><h2>實驗資料處理</h2></div>
+      <p>四步：① 每站 5 筆取平均 ḡ（並檢視標準差）；② 閉合差 = 0′ 平均 − 0 平均 = 2446.48124 − 2446.47700 = <b>+0.00424 mGal</b>；③ 漂移率 k = 0.00424 / 5499 = 7.71049×10⁻⁷ mGal/s ≈ 0.0463 µGal/min；④ 逐站改正 <b>g_corr = ḡ − k·t</b>。</p>
+      <div class="data-table-wrap" style="margin:12px 0">
+        <table class="data">
+          <thead><tr><th>錨點</th><th class="num">平均 ḡ (mGal)</th><th class="num">改正量 (mGal)</th><th class="num">改正後 (mGal)</th></tr></thead>
+          <tbody>
+            <tr><td><b>0</b></td><td class="num">2446.47700</td><td class="num">0</td><td class="num"><b>2446.47700</b></td></tr>
+            <tr><td><b>26</b></td><td class="num">2446.29758</td><td class="num">0.00379</td><td class="num"><b>2446.29379</b></td></tr>
+            <tr><td><b>0′</b></td><td class="num">2446.48124</td><td class="num">0.00424</td><td class="num"><b>2446.47700</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>改正後 0→26 下降 <b>0.18321 mGal</b>（0→2 下降 0.03655、2→26 下降 0.14666）；平均單站標準差 0.00485 mGal（最小 0.00111 於 0′、最大 0.01425 於測站 18）。</p>
+      <svg viewBox="0 0 860 250" role="img" aria-label="改正後相對重力剖面錨點圖：0 與 0′ 為 2446.47700，26 為 2446.29379" style="width:100%;height:auto;background:#fbf3e1;border:1.5px dashed #d8c7a3;border-radius:12px;margin:10px 0">
+        <line x1="70" y1="26" x2="70" y2="200" stroke="#9c8768" stroke-width="1.5"/>
+        <line x1="60" y1="190" x2="826" y2="190" stroke="#9c8768" stroke-width="1.5"/>
+        <line x1="74" y1="45" x2="820" y2="45" stroke="#d8c7a3" stroke-width="1" stroke-dasharray="3 5"/>
+        <line x1="74" y1="176" x2="820" y2="176" stroke="#d8c7a3" stroke-width="1" stroke-dasharray="3 5"/>
+        <text x="62" y="39" font-size="11.5" fill="#84735f" text-anchor="end">2446.477</text>
+        <text x="62" y="180" font-size="11.5" fill="#84735f" text-anchor="end">2446.294</text>
+        <text x="76" y="20" font-size="12.5" fill="#84735f">相對重力（mGal）· 改正後</text>
+        <polyline points="90,45 140,71 690,176" fill="none" stroke="#b54a32" stroke-width="2.6" stroke-dasharray="7 5"/>
+        <circle cx="90" cy="45" r="7" fill="#b54a32"/>
+        <circle cx="140" cy="71" r="6" fill="#b54a32"/>
+        <circle cx="690" cy="176" r="7" fill="#b54a32"/>
+        <circle cx="790" cy="45" r="7" fill="#2e6e87"/>
+        <text x="90" y="32" font-size="13" font-weight="700" fill="#544637" text-anchor="middle">0 · 2446.47700</text>
+        <text x="140" y="58" font-size="12.5" font-weight="700" fill="#8e3522" text-anchor="middle">2</text>
+        <text x="690" y="201" font-size="13" font-weight="700" fill="#544637" text-anchor="middle">26 · 2446.29379</text>
+        <text x="812" y="32" font-size="13" font-weight="700" fill="#22566b" text-anchor="end">0′（改正後）· 2446.47700</text>
+        <text x="420" y="126" font-size="13" fill="#8e3522" text-anchor="middle">0 → 26 下降 0.18321 mGal</text>
+        <text x="70" y="236" font-size="12.5" fill="#84735f">僅標示已驗證錨點 0、2、26、0′；逐站原檔待補，未捏造逐站值。</text>
+      </svg>
+      <div class="calc-box" style="margin-top:8px">
+        <label for="t"><b>漂移改正小算盤：</b>輸入距起點的秒數 t</label>
+        <input id="t" type="number" value="4915" min="0" step="1" inputmode="numeric" aria-label="距起點的秒數 t">
+        <span class="small">秒</span>
+        <button type="button" class="btn primary small" id="calcBtn">計算</button>
+        <output class="calc-out" id="out" aria-live="polite"></output>
+      </div>
+      <p class="tiny" style="margin-top:6px">k = 7.71049×10⁻⁷ mGal/s；例：t = 4915 秒（26 號站）→ 改正量 0.00379 mGal。0 與 0′ 的原始平均在表中並列，方便核對定義。</p>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="discussion">
+    <div class="card">
+      <div class="panel-title"><span class="panel-no">04</span><h2>問題討論：後段多 0.2 mGal 是為什麼？</h2></div>
+      <p>先講結論：<b>本組資料沒有這個偏移</b>——0→26 改正後是下降 0.18321 mGal，且 0.2 mGal 是閉合差的 47 倍，不是小噪聲。若某組真的出現後段 +0.2 mGal，四個可能原因與尺度檢驗：</p>
+      <ol style="padding-left:1.4em;margin:8px 0 12px;line-height:1.9">
+        <li><b>儀器漂移或跳動（tare）</b>：相對重力儀的石英彈簧可能受震動或溫度影響而跳動。</li>
+        <li><b>測站高程比記錄低</b>：自由空間梯度約 −0.3086 mGal/m，高程低約 <b>0.65 m</b> 就能造成 +0.2 mGal——最合理。</li>
+        <li><b>緯度變化</b>：緯度效應約 0.0008 mGal/km，需向北移動約 <b>250 km</b>——校園測線不可能。</li>
+        <li><b>局部質量分布</b>：地下或地表局部質量（管線、建築、空洞）造成真實異常。</li>
+      </ol>
+      <div class="callout red"><b>關鍵懷疑：</b>改正後閉合差為零是「用兩點定義漂移率」的必然結果，不是獨立驗證；真正的品質證據是改正前閉合差僅 +0.00424 mGal。本資料未做高程、地形、緯度與潮汐改正，線性漂移僅由兩次基準佔測推得，剖面呈現的是相對趨勢、不是完整的重力異常。</div>
+      <div class="callout green" style="margin-top:12px"><b>尺度檢查：</b>0.2 mGal ÷ 0.00424 mGal ≈ <b>47 倍</b>——討論原因之前，先檢查尺度。</div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section id="reflection">
+    <div class="card tape gold">
+      <div class="panel-title"><span class="panel-no">05</span><h2>實驗心得</h2></div>
+      <p class="hand" style="font-size:1.35em;line-height:1.5;color:var(--terra-deep);margin-bottom:6px">“儀器會自己補償，但研究者要自己懷疑。”</p>
+      <p>CG-6 的靜電回授讓讀值看起來很穩，但穩定的數字不等於正確的結論——閉合差、標準差與尺度換算，才是把數字變成證據的步驟。討論原因之前，先檢查尺度。</p>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section id="ai-log">
+    <div class="card">
+      <div class="panel-title"><span class="panel-no">06</span><h2>AI 對話紀錄</h2></div>
+      <p>作業十二的四個 AI 探究節點：先問「為什麼」（原始提問）→ 讓 AI 列假說（四個原因）→ 提出懷疑並用尺度換算檢驗 → 把探究歷程做成手寫風米色互動網頁。以下為三張原始對話截圖，點擊可放大。</p>
+      <div class="screens stack">
+        <figure class="shot">
+          <img src="../assets/ai-question.png" alt="AI 對話截圖：提問「後幾個測站觀測值量測到的值多了0.2mGal，是為甚麼」" data-lightbox data-caption="原始提問——先問「為什麼」，不問「答案是什麼」。" loading="lazy">
+          <figcaption>原始提問——先問「為什麼」，不問「答案是什麼」。</figcaption>
+        </figure>
+        <figure class="shot tall">
+          <img src="../assets/ai-answer.png" alt="AI 回覆截圖：列出儀器漂移、高程偏低、緯度變化、局部質量分布四個常見原因" data-lightbox data-caption="AI 給的四個假說——之後逐一用本組數據與尺度換算檢驗。" loading="lazy">
+          <figcaption>AI 給的四個假說——之後逐一用本組數據與尺度換算檢驗。</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="../assets/ai-web-prompt.png" alt="AI 對話截圖：請 AI 做手寫風米色網頁，包含實驗過程、儀器介紹、資料處理、心得與 AI 對話紀錄" data-lightbox data-caption="把探究歷程本身做成作品的一部分。" loading="lazy">
+          <figcaption>把探究歷程本身做成作品的一部分。</figcaption>
+        </figure>
+      </div>
+      <div class="note-box" style="margin-top:14px"><b>資料誠實聲明：</b>逐站原始檔「地物重力測勘資料處理.xlsx」不在手邊，本頁僅使用已驗證彙總數字與錨點（0、2、26、0′），未捏造逐站值；補上原檔即可加入完整 15 列逐站表與真實剖面。</div>
+      <div class="btn-row" style="margin-top:14px">
+        <a class="btn secondary small" href="../index.html#work-gravity">← 回作品集看作品四 CER</a>
+        <a class="btn ghost small" href="../index.html#model3d">3D 地塹模型</a>
+        <a class="btn ghost small" href="../index.html#video">統整影片（作品四 05:13 起）</a>
+        <a class="btn ocean small" href="../exploration/exploration-assignment1-final.pdf">探勘報告定稿 PDF</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><b>地球物理通論 · 作業十二 重力測勘資料處理</b> — 陳傳恩（地生二）· 指導：陳達毅 博士 · 臺北市立大學 地球環境暨生物資源學系</p>
+    <p class="tiny" style="margin:4px 0 0">本頁數字取自重力作業原始檔案的已驗證彙總：閉合差 +0.00424 mGal、漂移率 0.0463 µGal/min、平均標準差 0.00485 mGal、26 號站改正後 2446.29379 mGal；逐站原檔待補。 <a href="../index.html">回作品集總覽</a></p>
+  </div>
+</footer>
+
+<button type="button" class="to-top" aria-label="回到頁面頂端" title="回到頂端">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  var k = 7.71049e-7;
+  var inp = document.getElementById("t");
+  var out = document.getElementById("out");
+  var btn = document.getElementById("calcBtn");
+  function calc() {
+    var t = parseFloat(inp.value);
+    if (!isFinite(t) || t < 0) t = 0;
+    var c = k * t;
+    out.textContent = "改正量 = " + c.toFixed(5) + " mGal（g_corr = ḡ − " + c.toFixed(5) + "）";
+  }
+  if (inp && out) {
+    inp.addEventListener("input", calc);
+    if (btn) btn.addEventListener("click", calc);
+    calc();
+  }
+})();
+</script>
+</body>
+</html>
