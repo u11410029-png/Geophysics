@@ -1,844 +1,254 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>地球物理通論 · 期末作品集總覽</title>
-<meta name="description" content="陳傳恩地球物理通論整學期作品總覽：PyGMT 紅海、板塊構造歷程、校園震測、重力作業十二、探勘作業一，附 CER 摘要、11:36 全檔案統整影片、互動 3D 地塹模型、AI 探究軌跡、缺件清單、發表模式與全檔案索引。">
-<meta name="theme-color" content="#f8f0df">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
-<script src="assets/site.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地塹 3D 塊體模型 · 探勘實習作業一</title>
+<meta name="description" content="依已驗證剖面參數重建的互動 3D 地塹塊體模型：F1–F3、基盤深度鏈 1.00→2.05→1.66→1.34 km、異常體 1 與 4。">
+<style>
+:root{--bg:#f7f1e3;--card:#fffaf0;--ink:#2b2118;--mut:#7a6a55;--red:#b23a2e;--teal:#2e7d6b;--blue:#1f3a5f;--line:#d8c9a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.65}
+.wrap{max-width:1060px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:6px 0 2px}
+.sub{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;box-shadow:2px 3px 0 rgba(90,74,56,.08)}
+canvas{width:100%;height:auto;display:block;background:#fbf6ea;border:1.5px dashed var(--line);border-radius:10px;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px}
+.btn{border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer}
+.btn:hover{background:#f1e6cf}.btn.on{background:var(--ink);color:#fff}
+label.chk{font-size:14px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer}
+label.chk input{accent-color:var(--red)}
+.sl{display:flex;align-items:center;gap:6px;font-size:14px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 11px}
+input[type=range]{accent-color:var(--red);width:110px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:#f1e6cf}
+.note{border-left:5px solid var(--red);background:#fdf1ec;padding:10px 14px;border-radius:0 10px 10px 0}
+.script{background:#fbf6ea;border:1.5px dashed var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}
+.small{font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+img.fig{width:100%;border-radius:10px;border:1.5px solid var(--line)}
+a{color:var(--blue)}
+</style>
 </head>
 <body>
-<a class="skip-link" href="#main">跳至主要內容</a>
-<div class="top-progress" id="topProgress" aria-hidden="true"></div>
+<div class="wrap">
+<p class="small"><a href="../index.html">← 回期末作品集總覽</a> · 地球物理通論 · 探勘實習作業一</p>
+<h1>地塹 3D 塊體模型</h1>
+<p class="sub">Graben block model — 三條斷層圍出地塹，基盤深度鏈 1.00 → 2.05 → 1.66 → 1.34 km。拖曳旋轉、滾輪縮放，發表時可直接操作。</p>
 
-<header class="site-nav">
-  <div class="nav-inner">
-    <a class="brand" href="index.html" aria-label="地球物理通論期末作品集 首頁">
-      <span class="brand-seal" aria-hidden="true">物</span>
-      <span>地球物理通論<small>期末作品集 · 陳傳恩</small></span>
-    </a>
-    <nav class="nav-links" aria-label="頁內導覽">
-      <a class="nav-link" href="#timeline">時間軸</a>
-      <a class="nav-link" href="#works">五份作品</a>
-      <a class="nav-link" href="#video">影片</a>
-      <a class="nav-link" href="#model3d">3D 模型</a>
-      <a class="nav-link" href="#ai">AI 軌跡</a>
-      <a class="nav-link" href="#quotes">金句</a>
-      <a class="nav-link" href="#cheatsheet">速查</a>
-      <a class="nav-link" href="#missing">缺件</a>
-      <a class="nav-link" href="#files">檔案索引</a>
-    </nav>
-    <button type="button" class="nav-cta" onclick="openPresent()">▶ 發表模式</button>
-  </div>
-</header>
+<div class="card">
+<canvas id="cv" width="1000" height="560" aria-label="互動 3D 地塹塊體模型"></canvas>
+<div class="controls">
+<button class="btn on" data-view="oblique">斜視立體</button>
+<button class="btn" data-view="front">剖面正面</button>
+<button class="btn" data-view="plan">俯視平面</button>
+<label class="chk"><input type="checkbox" id="tFault" checked> 斷層</label>
+<label class="chk"><input type="checkbox" id="tBody" checked> 異常體</label>
+<label class="chk"><input type="checkbox" id="tLabel" checked> 標籤</label>
+<label class="chk"><input type="checkbox" id="tWell" checked> 鑽井</label>
+<label class="chk"><input type="checkbox" id="tTop" checked> 頂面平面</label>
+<span class="sl">垂直誇張 <input type="range" id="ve" min="1" max="2.4" step="0.1" value="1.4"> <b id="veVal">1.4×</b></span>
+<span class="sl">分層展開 <input type="range" id="explode" min="0" max="1" step="0.05" value="0"> <b id="exVal">0%</b></span>
+</div>
+<p class="small">正面是 P–P′ 剖面切面（異常體球心在此切面上）；頂面呈現斷層跡線與剖面線，沿走向寬度為示意。斷層走向約 N15°E。</p>
+</div>
 
-<main id="main" class="wrap">
+<div class="note"><b>誠實標示：</b>這是依已驗證的二維剖面參數重建的<b>數位示意塊體</b>，不是實體列印模型。斷層傾角未定，模型以直立階梯近似；若之後有實體列印照片，可再補上對照。異常 3？（西南角、只有磁力）剖面未經過，只在頂面以虛線不確定區標示，沒有畫成定案球體。</div>
 
-  <!-- ============================== HERO ============================== -->
-  <section class="hero" aria-labelledby="heroTitle">
-    <div>
-      <p class="kicker">Geophysics Portfolio · W15–W16 Final Presentation</p>
-      <h1 id="heroTitle"><small>地球物理通論</small>不能切開地球，<br>怎麼看見<span class="hl">地下</span>？</h1>
-      <p class="hero-lead">一學期，從 PyGMT 畫出紅海裂谷、在校園敲出地下 6.68 公尺的基盤，到用重力與磁力反推看不見的地下構造。這一頁把<b>五份作品</b>串成一條探究線：每個結論都附上主張、證據與推理（CER），也誠實列出還缺什麼。</p>
-      <div class="hero-meta">
-        <span class="tag red">陳傳恩 · 地生二</span>
-        <span class="tag">指導：陳達毅 博士</span>
-        <span class="tag">臺北市立大學 · 地球環境暨生物資源學系</span>
-        <span class="tag green">期末發表：W15–W16 · GitHub Pages</span>
-      </div>
-      <div class="hero-cta">
-        <a class="btn primary" href="#video">▶ 先看 11:36 統整影片</a>
-        <button type="button" class="btn secondary" onclick="openPresent()">發表模式（約 6 分鐘）</button>
-        <a class="btn ghost" href="#cheatsheet">發表當天速查</a>
-      </div>
-      <p class="hero-note">五份作品逐步走位，可用鍵盤 ← → 操作，Esc 回到總覽。</p>
-      <nav class="sub-nav" aria-label="作品專頁與報告">
-        <a href="gravity/index.html">重力作業十二專頁 →</a>
-        <a href="model3d/index.html">3D 地塹模型全頁 →</a>
-        <a href="video/index.html">影片專頁 · 章節與逐字稿 →</a>
-        <a href="exploration/exploration-assignment1-final.pdf">探勘報告 PDF</a>
-        <a href="#files">全檔案索引 ↓</a>
-      </nav>
-    </div>
-    <div class="hero-art">
-      <svg class="hero-doodle one" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
-        <circle cx="100" cy="96" r="62" stroke-dasharray="6 9"/>
-        <path d="M54 106c20-24 34 16 54-8s30 10 46-10"/>
-        <path d="M100 56v72M64 96h72"/>
-        <path d="M79 116c13 12 33 12 46 0"/>
-      </svg>
-      <svg class="hero-doodle two" viewBox="0 0 160 160" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20 120c26-44 62-72 112-88-6 52-32 92-84 102 8-22 22-40 42-56"/>
-        <path d="M44 134c8-28 24-50 46-66"/>
-      </svg>
-      <aside class="notebook" aria-label="五份作品速覽">
-        <span class="notebook-pin" aria-hidden="true"></span>
-        <p class="nb-kicker">This semester · 期末作品集總覽</p>
-        <h2>五份作品，<br>一條探究主線</h2>
-        <ul class="nb-list">
-          <li><span class="nb-no">1</span><a href="#work-pygmt">PyGMT 紅海裂谷地圖</a><span>W1–W2</span></li>
-          <li><span class="nb-no">2</span><a href="#work-plate">板塊構造探究歷程</a><span>2026-09-30</span></li>
-          <li><span class="nb-no">3</span><a href="#work-seismic">校園淺層折射震測</a><span>2026-10-07</span></li>
-          <li><span class="nb-no">4</span><a href="#work-gravity">重力作業十二</a><span>作業十二</span></li>
-          <li><span class="nb-no">5</span><a href="#work-explore">探勘作業一 · 重磁反演</a><span>探勘實習</span></li>
-        </ul>
-        <div class="nb-foot">
-          <span>陳傳恩 · 地生二<br>地球物理通論</span>
-          <span class="nb-stamp">5 WORKS ✓</span>
-        </div>
-      </aside>
-    </div>
-  </section>
+<div class="grid">
+<div class="card">
+<h2>模型參數（全部來自驗證結果）</h2>
+<table>
+<tr><th>構造</th><th>剖面位置</th><th>深度／落差</th><th>說明</th></tr>
+<tr><td>F1</td><td>9.71 km</td><td>落差 1.05 km</td><td>東南側下陷，地塹西緣</td></tr>
+<tr><td>F2</td><td>13.59 km</td><td>落差 0.39 km</td><td>東南側抬升，地塹東緣</td></tr>
+<tr><td>F3</td><td>19.7 km</td><td>落差 0.32 km</td><td>再抬升，近剖面末端、約束弱</td></tr>
+<tr><td>基盤頂</td><td>—</td><td>1.00 → 2.05 → 1.66 → 1.34 km</td><td>左端與鑽井 W1 的 1.00 km 吻合</td></tr>
+<tr><td>異常體 1</td><td>3.19 km</td><td>球心 1.87 km，R 1.56 km，頂 0.31 km</td><td>安山岩／玄武岩侵入體：重力 +10 mGal、磁力 −121／+143 nT</td></tr>
+<tr><td>異常體 4</td><td>11.86 km</td><td>球心 1.31 km，R 0.89 km，頂 0.42 km</td><td>石灰岩：重力相對正、磁力近零</td></tr>
+<tr><td>擬合</td><td>205 點</td><td>重力 RMS 0.19 mGal · 磁力 RMS 8.2 nT</td><td>同一組形狀同時擬合雙場，皆低於門檻</td></tr>
+</table>
+</div>
+<div class="card">
+<h2>30 秒講稿（可複製）</h2>
+<div class="script"><p id="scriptZh">「這是把剖面參數立體化的地塹模型：F1 讓東南側下陷、F2 和 F3 再階梯抬升，基盤深度鏈 1.00、2.05、1.66、1.34 公里，左端正好接上鑽井 W1。紅色球是又重又磁的安山岩侵入體，綠色球是只重不磁的石灰岩。同一個模型同時擬合重力和磁力，RMS 分別是 0.19 mGal 和 8.2 nT。斷層傾角還沒定，所以模型用直立階梯近似，這是我們誠實保留的不確定性。」</p>
+<button class="btn" onclick="copyFrom('scriptZh',this)">複製中文講稿</button></div>
+<div class="script"><p id="scriptEn">“This block model turns our profile into 3D: F1 drops the southeast side down, F2 and F3 step it back up, and the basement chain — 1.00, 2.05, 1.66, 1.34 kilometres — ties exactly to well W1. The red body is heavy and magnetic, an andesite intrusion; the green one is heavy but non-magnetic, limestone. One model fits both gravity and magnetics. The fault dip is still unknown, so the steps are vertical — an honest uncertainty.”</p>
+<button class="btn" onclick="copyFrom('scriptEn',this)">複製英文講稿</button></div>
+<h2>老師可能問</h2>
+<p><b>Q：為什麼斷層畫成直立的？</b><br>A：重力與磁力只能定出基盤頂的階梯位置與落差，算不出傾角；傾角需要反射震測。模型把這一點標示出來，而不是假裝知道。</p>
+<p><b>Q：異常體 1 為什麼跨在兩層之間？</b><br>A：球心 1.87 km 深於西側基盤頂 1.00 km，但球頂 0.31 km 伸入沉積層，所以物性用等效值（Δρ +0.355、Δχ +0.023），換算後落在安山岩／玄武岩範圍。</p>
+<p><b>Q：F3 有把握嗎？</b><br>A：F3 在剖面 19.7 km、接近末端，東側平台未完全展開，落差與深度可以互相交換，是三條斷層中最不確定的一條，圖上以虛線標示。</p>
+</div>
+</div>
 
-  <div class="stats-strip reveal">
-    <div class="stat-card"><b>5</b><span>份作品 · 地圖、歷程、震測、重力、探勘</span></div>
-    <div class="stat-card"><b>11 / 11</b><span>探究護照集滿章（板塊構造歷程）</span></div>
-    <div class="stat-card"><b>50%</b><span>作業與歷程佔比——老師最重視探究過程</span></div>
-    <div class="stat-card"><b>2</b><span>件缺件（探勘報告定稿與 3D 數位模型已完成）</span></div>
-  </div>
+<div class="card">
+<h2>靜態圖（投影或列印備援）</h2>
+<div class="grid">
+<figure><img class="fig" src="../assets/model3d-section.png" alt="P–P′ 地質剖面圖"><figcaption class="small">P–P′ 地質剖面（等比例，圓為球模型剖面）</figcaption></figure>
+<figure><img class="fig" src="../assets/model3d-oblique.png" alt="地塹 3D 塊體模型斜視圖"><figcaption class="small">3D 塊體斜視（垂直誇張約 1.4 倍）</figcaption></figure>
+</div>
+</div>
+<p class="small">數字來源：探勘實習作業一題目圖 1–4、物性表、鑽井 W1 與 Excel 模型參數；RMS 為附錄公式重算 205 點（交件前請再與 Excel 自身比較圖對照一次）。</p>
+</div>
 
-  <!-- ============================== 01 TIMELINE ============================== -->
-  <section id="timeline">
-    <div class="sec-head">
-      <span class="sec-num">01</span>
-      <div><h2>學期時間軸</h2><p class="sub sec-sub">The 18-week voyage — five works, one finale</p></div>
-    </div>
-    <p class="sec-intro">課程指南的節奏是：先學工具（PyGMT、Colab、GitHub），再用 CER 論證讀懂板塊邊界，接著走進野外量測（震測、重力），最後把重磁異常反推成地下構造，W15–W16 公開發表。</p>
-    <div class="trail" aria-label="探究主線五步">
-      <div class="trail-step"><b>觀察</b><span>從地圖、震波、重力與磁力讀到什麼？</span></div>
-      <div class="trail-step"><b>提問</b><span>先問「為什麼」，不急著要答案</span></div>
-      <div class="trail-step"><b>假說</b><span>讓 AI 列可能，但不照單全收</span></div>
-      <div class="trail-step"><b>驗證</b><span>用數據與尺度檢查推論</span></div>
-      <div class="trail-step"><b>修正</b><span>錯了就改，保留不確定</span></div>
-    </div>
-    <div class="timeline">
-      <div class="tl-item">
-        <span class="tl-date">W1–W2 · 工具鏈與 PyGMT 繪圖</span>
-        <h3><a href="#work-pygmt">PyGMT 紅海裂谷地圖</a></h3>
-        <p>用 PyGMT 畫紅海地形、震央分布與 A–B 剖面走廊，第一次把「地圖」變成「證據」。</p>
-      </div>
-      <div class="tl-item">
-        <span class="tl-date">2026-09-30 · 板塊構造探究</span>
-        <h3><a href="#work-plate">板塊構造探究學習歷程</a></h3>
-        <p>五個真實案例 CER、Mystery Region 預測、Anak Krakatau 時事查證，探究護照 11/11 集滿。</p>
-      </div>
-      <div class="tl-item">
-        <span class="tl-date">2026-10-07 · 校園野外實習</span>
-        <h3><a href="#work-seismic">校園淺層折射震測</a></h3>
-        <p>圖書館後方 46 m 測線、24 支檢波器、鐵鎚震源；從走時曲線解出基盤深度 6.68 m。</p>
-      </div>
-      <div class="tl-item">
-        <span class="tl-date">作業十二 · 重力測勘</span>
-        <h3><a href="#work-gravity">重力測勘資料處理</a></h3>
-        <p>CG-6 重力儀 15 站次、75 筆讀值，漂移改正後追問「後段多 0.2 mGal 是為什麼」。</p>
-      </div>
-      <div class="tl-item">
-        <span class="tl-date">探勘實習作業一 · 重磁反演</span>
-        <h3><a href="#work-explore">從重磁異常推測地下構造</a></h3>
-        <p>20 km × 20 km 測區、剖面 P–P′ 正演擬合：重力 RMS 0.19 mGal、磁力 RMS 8.2 nT。</p>
-      </div>
-      <div class="tl-item">
-        <span class="tl-date">W15–W16 · 期末公開發表（就是現在）</span>
-        <h3>GitHub Pages 上線＋中英雙語發表</h3>
-        <p>研究問題、PyGMT 地圖、AI 提問與驗證軌跡、雙語表達——這一頁就是發表的總覽首頁。</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================== 02 WORKS ============================== -->
-  <section id="works">
-    <div class="sec-head">
-      <span class="sec-num">02</span>
-      <div><h2>五份作品 · CER 摘要</h2><p class="sub sec-sub">Claim · Evidence · Reasoning</p></div>
-    </div>
-    <p class="sec-intro">每份作品用同一個論證骨架呈現：主張是什麼、證據有哪些、為什麼證據能支持主張。可用下方按鈕依類型篩選，每張卡都能展開詳情。</p>
-    <div class="filter-bar" role="group" aria-label="作品類型篩選">
-      <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true" onclick="filterWorks('all',this)">全部 5 份</button>
-      <button type="button" class="filter-btn" data-filter="map" aria-pressed="false" onclick="filterWorks('map',this)">地圖與模型</button>
-      <button type="button" class="filter-btn" data-filter="field" aria-pressed="false" onclick="filterWorks('field',this)">野外量測</button>
-      <button type="button" class="filter-btn" data-filter="inverse" aria-pressed="false" onclick="filterWorks('inverse',this)">反演推測</button>
-    </div>
-
-    <article class="card tape work reveal" id="work-pygmt" data-type="map">
-      <div class="work-top">
-        <div class="work-tags"><span class="tag green">已完成 · PDF 報告</span><span class="tag blue">PyGMT</span><span class="tag">USGS 地震資料</span></div>
-        <button type="button" class="btn ghost small work-toggle" aria-expanded="false" aria-controls="detail-pygmt" onclick="toggleDetail('detail-pygmt',this)">詳情檢視 ▾</button>
-      </div>
-      <h3><span class="work-no">01</span>PyGMT 紅海裂谷地圖</h3>
-      <p class="work-en">Mapping the Red Sea Rift with PyGMT</p>
-      <p class="question"><b>探究問題</b>紅海是聚合、張裂，還是錯動型板塊邊界？</p>
-      <div class="metrics">
-        <div class="metric"><b>32–45°E · 12–30°N</b><span>圖幅範圍</span></div>
-        <div class="metric"><b>418 km</b><span>A–B 剖面線（36°E→40°E, 20°N）</span></div>
-        <div class="metric"><b>18 筆</b><span>200 km 寬走廊內地震事件</span></div>
-        <div class="metric"><b>≈10 km</b><span>地震集中深度（淺層）</span></div>
-      </div>
-      <div class="cer-grid">
-        <div class="cer-item claim"><b><span class="cer-key"><i>C</i></span>主張 Claim</b>紅海是張裂型板塊邊界，正處於大陸裂谷演化至初期海洋擴張的過渡階段。</div>
-        <div class="cer-item evidence"><b><span class="cer-key"><i>E</i></span>證據 Evidence</b>中央狹長軸部海盆與張裂軸；中心暴露海洋地殼、兩側大陸地殼過渡帶；18 筆地震全集中在約 10 km 深的裂谷帶，70–700 km 完全無震、無班尼奧夫帶。</div>
-        <div class="cer-item reason"><b><span class="cer-key"><i>R</i></span>推理 Reasoning</b>地殼拉張、岩漿上湧形成軸部地形與新洋殼；沒有傾斜深震帶，就排除了隱沒的聚合邊界——淺震＋新洋殼正是張裂的指紋。</div>
-      </div>
-      <div class="quote-box" id="quote-pygmt">
-        <span class="q-en">No Benioff zone, no subduction — the Red Sea is pulling apart.</span>
-        <span class="q-zh">沒有班尼奧夫帶，就沒有隱沒——紅海正在被拉開。</span>
-      </div>
-      <div class="quote-actions">
-        <button type="button" class="btn secondary small" data-copy-target="#quote-pygmt" data-copy-msg="已複製金句 ✓">複製金句</button>
-      </div>
-      <div class="detail" id="detail-pygmt" hidden>
-        <p><b>方法：</b>用 PyGMT 繪製 32–45°E、12–30°N 的紅海地形與震央分布，再沿 20°N 拉出 418 km 的 A–B 剖面線（36°E→40°E），在 200 km 寬走廊內篩出 18 筆地震事件，檢視其深度分布。</p>
-        <p><b>結果：</b>軸部海盆中心暴露海洋地殼、兩側為大陸地殼過渡帶；18 筆地震集中在約 10 km 深，70–700 km 完全無震、無班尼奧夫帶——判定為張裂型邊界，處於大陸裂谷至初期海洋擴張的過渡階段。</p>
-        <p><b>限制：</b>走廊內只有 18 筆事件，結論建立在淺震分布與地殼型態的判讀上；「沒有深震帶」是排除隱沒的關鍵，但樣本量小，發表時要主動說明。</p>
-        <p><b>AI 探究軌跡對應：</b>這份作品未留下 AI 對話紀錄，歷程證據就是地圖本身：先畫圖、再把地圖當證據讀。思維上對應第 05 節 Step 1——結論要有證據組合支持，不能只憑單一現象。</p>
-      </div>
-    </article>
-
-    <article class="card work reveal" id="work-plate" data-type="map">
-      <div class="work-top">
-        <div class="work-tags"><span class="tag green">已完成 · 2026-09-30</span><span class="tag gold">CER 論證</span><span class="tag">探究護照 11/11</span></div>
-        <button type="button" class="btn ghost small work-toggle" aria-expanded="false" aria-controls="detail-plate" onclick="toggleDetail('detail-plate',this)">詳情檢視 ▾</button>
-      </div>
-      <h3><span class="work-no">02</span>板塊構造探究學習歷程</h3>
-      <p class="work-en">Plate Tectonics Inquiry Portfolio</p>
-      <p class="question"><b>探究問題</b>只看地表證據，怎麼判斷板塊邊界類型？模型又該如何修正？</p>
-      <div class="metrics">
-        <div class="metric"><b>5</b><span>真實案例 CER（日本、喜馬拉雅、東非、大西洋、聖安地列斯）</span></div>
-        <div class="metric"><b>4 / 4</b><span>Mystery Region 預測命中</span></div>
-        <div class="metric"><b>5 / 5</b><span>Anak Krakatau 新聞查證</span></div>
-        <div class="metric"><b>11 / 11</b><span>探究護照章數</span></div>
-      </div>
-      <div class="cer-grid">
-        <div class="cer-item claim"><b><span class="cer-key"><i>C</i></span>主張 Claim</b>每種邊界都有可辨識的證據組合；但單一現象（如逆衝斷層＋變質岩）只能「強烈指向」，不能單獨定案。</div>
-        <div class="cer-item evidence"><b><span class="cer-key"><i>E</i></span>證據 Evidence</b>日本海溝淺中深地震帶、喜馬拉雅逆衝斷層與變質岩、東非正斷層與狹長盆地、大西洋對稱地磁條帶、聖安地列斯水平錯移。</div>
-        <div class="cer-item reason"><b><span class="cer-key"><i>R</i></span>推理 Reasoning</b>向 AI 驗證原始模型後發現措辭過絕對，於是把模型修正為「通常情況下強烈指向聚合型交界」——模型需要許多證據支持才可靠，可能有例外。</div>
-      </div>
-      <div class="quote-box" id="quote-plate">
-        <span class="q-en">A scientific model is useful because it can help us infer issues step by step.</span>
-        <span class="q-zh">科學模型的價值，是讓我們一步一步推理。</span>
-      </div>
-      <p class="tiny" style="margin:4px 0 0 4px">（這句出自自己的 Exit Ticket）</p>
-      <div class="quote-actions">
-        <button type="button" class="btn secondary small" data-copy-target="#quote-plate" data-copy-msg="已複製金句 ✓">複製金句</button>
-      </div>
-      <div class="detail" id="detail-plate" hidden>
-        <p><b>方法：</b>五個真實案例（日本、喜馬拉雅、東非、大西洋、聖安地列斯）各寫一份 CER；再用 Mystery Region 做盲測預測、查證 Anak Krakatau 新聞，最後把原始模型拿去向 AI 驗證。</p>
-        <div class="data-table-wrap" style="margin:10px 0 12px">
-          <table class="data">
-            <thead><tr><th>真實案例</th><th>關鍵證據</th><th>邊界判讀</th></tr></thead>
-            <tbody>
-              <tr><td><b>日本海溝</b></td><td>淺、中、深地震帶（班尼奧夫帶）</td><td><span class="tag red">聚合型 · 隱沒</span></td></tr>
-              <tr><td><b>喜馬拉雅</b></td><td>高山、逆衝斷層、變質岩</td><td><span class="tag red">聚合型 · 碰撞</span></td></tr>
-              <tr><td><b>東非裂谷</b></td><td>正斷層、狹長盆地</td><td><span class="tag green">張裂型</span></td></tr>
-              <tr><td><b>大西洋中洋脊</b></td><td>對稱地磁條帶</td><td><span class="tag green">張裂型</span></td></tr>
-              <tr><td><b>聖安地列斯斷層</b></td><td>水平錯移</td><td><span class="tag blue">錯動型</span></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p><b>結果：</b>Mystery Region 預測 4/4 命中、新聞查證 5/5、探究護照 11/11 集滿；原始模型「有逆衝斷層和變質岩就是聚合型交界」修正為「通常情況下強烈指向聚合型交界」。</p>
-        <p><b>限制：</b>單一現象只能「強烈指向」，不能單獨定案；模型需要許多證據支持才可靠，可能有例外——這正是修正後模型要保留條件的原因。</p>
-        <p><b>AI 對應：</b>第 05 節 Step 1「驗證模型，而非抄答案」：AI 用了「通常」「強烈指向」等不絕對的措辭，我同意並採用這個修正，而不是照抄結論。</p>
-      </div>
-    </article>
-
-    <article class="card work reveal" id="work-seismic" data-type="field">
-      <div class="work-top">
-        <div class="work-tags"><span class="tag green">已完成 · 2026-10-07</span><span class="tag">折射震測</span><span class="tag red">缺：5 頁手寫筆記圖檔</span></div>
-        <button type="button" class="btn ghost small work-toggle" aria-expanded="false" aria-controls="detail-seismic" onclick="toggleDetail('detail-seismic',this)">詳情檢視 ▾</button>
-      </div>
-      <h3><span class="work-no">03</span>校園淺層折射震測實習</h3>
-      <p class="work-en">Campus Seismic Refraction Survey</p>
-      <p class="question"><b>探究問題</b>不鑽孔，怎麼知道校園地下堅硬基盤有多深？</p>
-      <div class="metrics">
-        <div class="metric"><b>46 m · 24 支</b><span>測線長 · 檢波器（間距 2 m）</span></div>
-        <div class="metric"><b>V₁ = 326 m/s</b><span>表土波速（15 m ÷ 0.046 s）</span></div>
-        <div class="metric"><b>V₂ = 2,833 m/s</b><span>基盤波速（17 m ÷ 0.006 s）</span></div>
-        <div class="metric"><b>h = 6.68 m</b><span>基盤深度（Xc = 15 m 代入層厚公式）</span></div>
-      </div>
-      <div class="cer-grid">
-        <div class="cer-item claim"><b><span class="cer-key"><i>C</i></span>主張 Claim</b>校園地下是雙層構造：鬆軟表土之下約 6.68 m 處，有一層波速近九倍的堅硬基盤。</div>
-        <div class="cer-item evidence"><b><span class="cer-key"><i>E</i></span>證據 Evidence</b>Shot 109 走時圖上直達波與折射波兩條直線交會於超越距離 Xc = 15 m、tc = 0.046 s；遠端點（32 m, 0.052 s）給出折射段斜率。</div>
-        <div class="cer-item reason"><b><span class="cer-key"><i>R</i></span>推理 Reasoning</b>司乃耳定律給出臨界角 sinθc = V₁/V₂ ≈ 6.6°，首波沿高速層滑行後「後來居上」；斜率給速度、交會點給層厚——但前提是地層水平、只有兩層，Xc 讀錯 h 就跟著偏。</div>
-      </div>
-      <div class="quote-box" id="quote-seismic">
-        <span class="q-en">The slope gives us velocity, and the intercept gives us depth.</span>
-        <span class="q-zh">斜率給速度、交會點給層厚——走時曲線的形狀，就是地下構造的答案。</span>
-      </div>
-      <div class="quote-actions">
-        <button type="button" class="btn secondary small" data-copy-target="#quote-seismic" data-copy-msg="已複製金句 ✓">複製金句</button>
-        <a class="btn ghost small" href="#missing">為什麼缺筆記圖？</a>
-      </div>
-      <div class="detail" id="detail-seismic" hidden>
-        <p><b>方法：</b>2026-10-07 在圖書館後方布設 46 m 測線、24 支檢波器（間距 2 m）、鐵鎚震源；由 Shot 109 走時圖上直達波與折射波兩條直線的斜率與交會點求速度與層厚。</p>
-        <p><b>結果：</b>超越距離 Xc = 15 m、tc = 0.046 s；V₁ = 326 m/s（表土）、V₂ = 2,833 m/s（基盤，17 m ÷ 0.006 s）、臨界角 sinθc = V₁/V₂ ≈ 6.6°，基盤深度 h = 6.68 m。</p>
-        <p><b>限制：</b>公式前提是地層水平、只有兩層；Xc 讀圖若有誤差，h 會跟著偏。另缺 5 頁手寫筆記圖檔，推導鏈目前以文字版呈現（見缺件清單）。</p>
-        <p><b>AI 對應：</b>這份作品未留下 AI 對話紀錄，歷程證據在手寫筆記與走時圖推導鏈本身；補上筆記圖後，正好對應「作業與歷程佔 50%」的評量重點。</p>
-      </div>
-    </article>
-
-    <article class="card work reveal" id="work-gravity" data-type="field">
-      <div class="work-top">
-        <div class="work-tags"><span class="tag green">已完成 · 互動網頁＋影片</span><span class="tag blue">Scintrex CG-6</span><span class="tag red">缺：逐站原始 xlsx</span></div>
-        <button type="button" class="btn ghost small work-toggle" aria-expanded="false" aria-controls="detail-gravity" onclick="toggleDetail('detail-gravity',this)">詳情檢視 ▾</button>
-      </div>
-      <h3><span class="work-no">04</span>重力測勘資料處理（作業十二）</h3>
-      <p class="work-en">Gravity Survey Data Processing — Assignment 12</p>
-      <p class="question"><b>探究問題</b>後幾個測站觀測值多了 0.2 mGal，是為什麼？</p>
-      <div class="metrics">
-        <div class="metric"><b>15 站次 · 75 筆</b><span>每站 5 筆讀值，路線 0→2→…→26→0′</span></div>
-        <div class="metric"><b>+0.00424 mGal</b><span>閉合差（0′ − 0），91.65 分鐘回測</span></div>
-        <div class="metric"><b>0.0463 µGal/min</b><span>漂移率 k，改正 g_corr = ḡ − k·t</span></div>
-        <div class="metric"><b>47 倍</b><span>0.2 mGal 是閉合差的 47 倍</span></div>
-      </div>
-      <div class="cer-grid">
-        <div class="cer-item claim"><b><span class="cer-key"><i>C</i></span>主張 Claim</b>本組資料沒有出現後段 +0.2 mGal 的偏移；0→26 改正後是下降 0.18321 mGal 的相對趨勢。</div>
-        <div class="cer-item evidence"><b><span class="cer-key"><i>E</i></span>證據 Evidence</b>閉合差僅 +0.00424 mGal、平均標準差 0.00485 mGal；26 號站改正前後 2446.29758 → 2446.29379 mGal。</div>
-        <div class="cer-item reason"><b><span class="cer-key"><i>R</i></span>推理 Reasoning</b>用尺度換算檢驗四個假說：高程低 0.65 m 合理、緯度變化需約 250 km 不可能；且要警覺——改正後閉合差為零是定義使然，不是獨立驗證。</div>
-      </div>
-      <div class="quote-box" id="quote-gravity">
-        <span class="q-en">0.2 mGal is 47 times our closure error — so first, check the scale.</span>
-        <span class="q-zh">0.2 mGal 是閉合差的 47 倍——討論原因之前，先檢查尺度。</span>
-      </div>
-      <div class="quote-actions">
-        <button type="button" class="btn secondary small" data-copy-target="#quote-gravity" data-copy-msg="已複製金句 ✓">複製金句</button>
-        <a class="btn ocean small" href="gravity/index.html">打開作業十二重力專頁 →</a>
-        <span class="tiny">實驗過程、儀器、漂移改正算盤、錨點剖面、AI 對話紀錄</span>
-      </div>
-      <div class="detail" id="detail-gravity" hidden>
-        <p><b>方法：</b>Scintrex CG-6 重力儀沿 0→2→…→26→0′ 路線量測 15 站次、每站 5 筆共 75 筆讀值；91.65 分鐘後回測起點，以閉合差求漂移率 k，逐站做漂移改正 g_corr = ḡ − k·t。</p>
-        <p><b>結果：</b>閉合差 +0.00424 mGal、漂移率 0.0463 µGal/min、平均標準差 0.00485 mGal；26 號站改正前後 2446.29758 → 2446.29379 mGal；0→26 改正後下降 0.18321 mGal，本組沒有後段 +0.2 mGal 偏移。</p>
-        <p><b>限制：</b>逐站原始 xlsx 不在手邊，這裡只呈現已驗證的彙總數字與 0、2、26、0′ 錨點，不捏造逐站值；且改正後閉合差為零是定義使然，不是獨立驗證。</p>
-        <p><b>AI 對應：</b>第 05 節 Step 2（提出懷疑、用尺度換算檢驗四個假說）、Step 3（追問零長彈簧與布蓋異常正負號）、Step 4（請 AI 做成互動網頁並附對話紀錄）。</p>
-        <div class="detail-links"><a class="btn ocean small" href="gravity/index.html">前往重力作業十二專頁 →</a></div>
-      </div>
-    </article>
-
-    <article class="card work reveal" id="work-explore" data-type="inverse">
-      <div class="work-top">
-        <div class="work-tags"><span class="tag green">報告定稿 · 8 頁</span><span class="tag blue">重力＋磁力正演</span><span class="tag gold">剖面 P–P′</span></div>
-        <button type="button" class="btn ghost small work-toggle" aria-expanded="false" aria-controls="detail-explore" onclick="toggleDetail('detail-explore',this)">詳情檢視 ▾</button>
-      </div>
-      <h3><span class="work-no">05</span>探勘實習作業一：從重磁異常推測地下構造</h3>
-      <p class="work-en">Inferring Subsurface Structure from Gravity &amp; Magnetic Anomalies</p>
-      <p class="question"><b>探究問題</b>只看地表的重力與磁力異常，能反推出斷層、異常體與基盤形貌嗎？</p>
-      <div class="metrics">
-        <div class="metric"><b>20 × 20 km</b><span>測區，1,681 站（500 m 網格）</span></div>
-        <div class="metric"><b>205 點</b><span>剖面 P–P′ 重算點數（每 100 m 一點）</span></div>
-        <div class="metric"><b>RMS 0.19 mGal</b><span>重力擬合（低於題目門檻）</span></div>
-        <div class="metric"><b>RMS 8.2 nT</b><span>磁力擬合（低於題目門檻）</span></div>
-      </div>
-      <div class="cer-grid">
-        <div class="cer-item claim"><b><span class="cer-key"><i>C</i></span>主張 Claim</b>地下有三條斷層圍出地塹、兩個異常體（另有一個剖面外候選）；基盤深度鏈 1.00→2.05→1.66→1.34 km，與鑽井 W1 的 1.00 km 恰好接上。</div>
-        <div class="cer-item evidence"><b><span class="cer-key"><i>E</i></span>證據 Evidence</b>同一組形狀參數同時算出重力與磁力，兩者 RMS 都低於門檻；異常體 1（安山岩侵入體）與異常體 4（石灰岩）有物性依據支持。</div>
-        <div class="cer-item reason"><b><span class="cer-key"><i>R</i></span>推理 Reasoning</b>重磁雙場同時擬合比單場更能約束模型；但 F3 靠近剖面末端、西南角只有磁力的異常（可能是蛇紋岩）仍是最不確定的地方，要誠實標出。</div>
-      </div>
-      <div class="quote-box" id="quote-explore">
-        <span class="q-en">One model, two fields — gravity and magnetics must agree.</span>
-        <span class="q-zh">一個模型、兩個場——重力與磁力必須同時說得通。</span>
-      </div>
-      <div class="quote-actions">
-        <button type="button" class="btn secondary small" data-copy-target="#quote-explore" data-copy-msg="已複製金句 ✓">複製金句</button>
-        <a class="btn primary small" href="exploration/exploration-assignment1-final.pdf">看報告定稿 PDF（8 頁）</a>
-        <a class="btn ghost small" href="exploration/exploration-assignment1-final.docx">Word 可編輯版</a>
-      </div>
-      <figure class="work-figure">
-        <img src="assets/exploration-verify.png" alt="剖面 P–P′ 模型驗證圖：觀測與計算重磁異常比較與殘差" data-lightbox data-caption="剖面 P–P′ 模型驗證圖：重力 RMS 0.19 mGal、磁力 RMS 8.2 nT（依附錄公式重算 205 點）" loading="lazy">
-        <figcaption>剖面 P–P′ 模型驗證圖（重力 RMS 0.19 mGal、磁力 RMS 8.2 nT；依附錄公式重算 205 點）。點擊放大。</figcaption>
-      </figure>
-      <div class="detail" id="detail-explore" hidden>
-        <p><b>方法：</b>20 km × 20 km 測區、1,681 站（500 m 網格）；沿剖面 P–P′ 每 100 m 一點共 205 點，用同一組形狀參數同時正演重力與磁力，調整三條斷層、兩個異常體與基盤形貌做擬合。</p>
-        <p><b>結果：</b>重力 RMS 0.19 mGal、磁力 RMS 8.2 nT，皆低於題目門檻；基盤深度鏈 1.00→2.05→1.66→1.34 km，與鑽井 W1 的 1.00 km 接上；異常體 1 為安山岩侵入體、異常體 4 為石灰岩，有物性依據。</p>
-        <p><b>限制：</b>F3 靠近剖面末端、西南角只有磁力的異常（可能是蛇紋岩）最不確定；驗證曲線以附錄公式計算，交件前再開 Excel 截它自己的比較圖與 RMS 對照一次。</p>
-        <p><b>完整報告：</b><a href="exploration/exploration-assignment1-final.pdf">探勘作業一報告定稿（PDF，8 頁）</a>；可編輯版 <a href="exploration/exploration-assignment1-final.docx">Word 檔</a>（學號 U11410029 已填，可直接交）。</p>
-        <p><b>AI 對應：</b>第 05 節 Step 4「讓 AI 做工具，人做判斷」：用附錄公式重算 205 個剖面點驗證 RMS，數字由資料說話，判釋與不確定性的標示由人負責。</p>
-        <div class="detail-links">
-          <a class="btn primary small" href="exploration/exploration-assignment1-final.pdf">開啟 PDF 報告</a>
-          <a class="btn secondary small" href="exploration/exploration-assignment1-final.docx">下載 Word 版</a>
-          <a class="btn ghost small" href="#files">看完整檔案索引</a>
-        </div>
-      </div>
-    </article>
-
-    <div class="card gold">
-      <h3>探勘作業一報告定稿 · 8 頁（PDF／DOCX）</h3>
-      <p class="small">六個異常描述表、三條斷層與地塹判釋、異常體岩性依據、標註版圖 2／圖 3、P–P′ 地質剖面、雙場驗證與殘差、把握程度與鑽井建議；學號 U11410029 已填。交件前只剩一個小檢查：開 Excel 截比較圖與 RMS 對照一次。</p>
-      <div class="btn-row">
-        <a class="btn primary small" href="exploration/exploration-assignment1-final.pdf">開啟 PDF（8 頁）</a>
-        <a class="btn secondary small" href="exploration/exploration-assignment1-final.docx">下載 Word 可編輯版</a>
-      </div>
-      <details class="cheat" style="margin-top:14px">
-        <summary><span class="cheat-no">PDF</span>在頁內預覽報告定稿（展開後載入）</summary>
-        <div class="cheat-body" style="padding:0 14px 14px 14px">
-          <iframe src="exploration/exploration-assignment1-final.pdf" title="探勘作業一報告定稿 PDF 預覽" loading="lazy" style="width:100%;height:620px;border:1.5px solid var(--line);border-radius:12px;background:#fffdf8"></iframe>
-        </div>
-      </details>
-    </div>
-  </section>
-
-  <!-- ============================== 03 VIDEO ============================== -->
-  <section id="video">
-    <div class="sec-head">
-      <span class="sec-num">03</span>
-      <div><h2>全檔案統整影片</h2><p class="sub sec-sub">All files in one film — 11:36 · 20 chapters · 中文旁白＋字幕</p></div>
-    </div>
-    <p class="sec-intro">一支影片統整全部上傳檔案：課程指南、PyGMT 紅海地圖、板塊構造歷程、校園震測與手寫推導、重力作業十二、零長彈簧與布蓋異常觀念、探勘作業一與 3D 地塹模型、AI 探究軌跡，共 <b>20 章、11 分 36 秒</b>，中文旁白＋字幕，每段畫面標有來源檔案。重力逐站原始檔不在上傳檔案中，該段只呈現已驗證的彙總數字與錨點，未補造逐站值。</p>
-    <div class="video-grid">
-      <div class="video-wrap">
-        <div class="video-shell">
-          <video id="homeVideo" controls preload="metadata" poster="video/poster.jpg" playsinline>
-            <source src="https://github.com/u11410029-png/Geophysics/releases/download/v1.0/geophysics-complete-web.mp4" type="video/mp4">
-            <track kind="subtitles" src="video/subs.vtt" srclang="zh" label="中文字幕" default>
-            您的瀏覽器不支援影片播放，請<a href="https://github.com/u11410029-png/Geophysics/releases/download/v1.0/geophysics-complete-web.mp4">下載影片</a>。
-          </video>
-          <button type="button" class="play-big" aria-label="播放統整影片">播放影片 · 11:36</button>
-        </div>
-        <div class="video-fallback" id="homeVideoFallback">影片載入失敗：請改由 <a href="video/index.html">影片專頁</a> 開啟，或 <a href="https://github.com/u11410029-png/Geophysics/releases/download/v1.0/geophysics-complete-web.mp4">直接下載 MP4</a>。</div>
-        <div class="player-meta">
-          <span class="tag blue">H.264 · 1280×720</span>
-          <span class="tag green">AAC 中文旁白</span>
-          <span class="tag gold">20 章 · 11:36</span>
-          <span class="tag">字幕可開關（CC）</span>
-        </div>
-      </div>
-      <aside class="video-side">
-        <div class="card tape">
-          <h3>影片資訊</h3>
-          <ul class="video-facts">
-            <li><span>片長</span><span><span data-video-duration>11:36</span>（20 章）</span></li>
-            <li><span>規格</span><span>1280×720 · 25 fps</span></li>
-            <li><span>編碼</span><span>H.264 High + AAC 48 kHz</span></li>
-            <li><span>串流</span><span>faststart · 可邊下載邊播</span></li>
-            <li><span>字幕</span><span>中文（video/subs.vtt）</span></li>
-          </ul>
-          <p class="small" style="margin-bottom:6px"><b>點章節直接跳轉並播放：</b></p>
-          <div class="chapter-mini" role="group" aria-label="影片章節">
-            <button type="button" class="chapter-chip" data-seek="0" title="01 開場｜不能切開地球，怎麼看見地下？">01 · 00:00 開場</button>
-            <button type="button" class="chapter-chip" data-seek="31.28" title="02 課程地圖｜18 週：從繪圖到雙語發表">02 · 00:31 課程地圖</button>
-            <button type="button" class="chapter-chip" data-seek="63.88" title="03 作品一 PyGMT｜紅海：正在誕生的海洋">03 · 01:04 紅海地圖</button>
-            <button type="button" class="chapter-chip" data-seek="98" title="04 作品一 PyGMT｜剖面證據：沒有班尼奧夫帶">04 · 01:38 剖面證據</button>
-            <button type="button" class="chapter-chip" data-seek="133.56" title="05 作品二 板塊構造｜五個真實案例的 CER">05 · 02:14 板塊五案例</button>
-            <button type="button" class="chapter-chip" data-seek="166.44" title="06 作品二 板塊構造｜AI 讓模型變得更誠實">06 · 02:46 模型修正</button>
-            <button type="button" class="chapter-chip" data-seek="206.2" title="07 作品三 校園震測｜在校園裡敲出地下構造">07 · 03:26 校園震測</button>
-            <button type="button" class="chapter-chip" data-seek="241" title="08 作品三 校園震測｜手寫推導：從司乃耳到層厚">08 · 04:01 手寫推導</button>
-            <button type="button" class="chapter-chip" data-seek="278" title="09 作品三 校園震測｜結果：6.68 公尺下的堅硬基盤">09 · 04:38 基盤 6.68 m</button>
-            <button type="button" class="chapter-chip" data-seek="312.92" title="10 作品四 重力作業十二｜用 CG-6 量測微小的重力變化">10 · 05:13 CG-6 儀器</button>
-            <button type="button" class="chapter-chip" data-seek="342.52" title="11 作品四 重力作業十二｜漂移改正：把 75 個數字變成剖面">11 · 05:43 漂移改正</button>
-            <button type="button" class="chapter-chip" data-seek="378.8" title="12 作品四 重力作業十二｜後段多了 0.2 mGal？先看尺度">12 · 06:19 0.2 mGal 尺度</button>
-            <button type="button" class="chapter-chip" data-seek="415.08" title="13 作品四 觀念補充｜零長彈簧與布蓋異常的正負">13 · 06:55 零長彈簧</button>
-            <button type="button" class="chapter-chip" data-seek="457.96" title="14 作品五 探勘作業一｜從重磁異常反推地下構造">14 · 07:38 探勘異常</button>
-            <button type="button" class="chapter-chip" data-seek="491.84" title="15 作品五 探勘作業一｜三條斷層圍出一個地塹">15 · 08:12 三條斷層</button>
-            <button type="button" class="chapter-chip" data-seek="528.52" title="16 作品五 探勘作業一｜兩個異常體，兩種岩性">16 · 08:49 兩種岩性</button>
-            <button type="button" class="chapter-chip" data-seek="563.8" title="17 作品五 探勘作業一｜同一組形狀，同時擬合雙場">17 · 09:24 雙場驗證</button>
-            <button type="button" class="chapter-chip" data-seek="599.52" title="18 作品五 3D 模型｜把剖面立起來看">18 · 10:00 3D 模型</button>
-            <button type="button" class="chapter-chip" data-seek="635.2" title="19 AI 探究軌跡｜提問、懷疑、驗證">19 · 10:35 AI 軌跡</button>
-            <button type="button" class="chapter-chip" data-seek="667.48" title="20 結尾｜五份作品，一種看地球的方法">20 · 11:07 結尾</button>
-          </div>
-          <div class="btn-row" style="margin-top:12px">
-            <a class="btn ocean small" href="video/index.html">影片專頁 · 章節與逐字稿 →</a>
-            <a class="btn ghost small" href="video/transcript.txt">逐字稿 TXT</a>
-            <a class="btn ghost small" href="video/chapters.txt">章節表 TXT</a>
-          </div>
-        </div>
-      </aside>
-    </div>
-  </section>
-
-  <!-- ============================== 04 MODEL 3D ============================== -->
-  <section id="model3d">
-    <div class="sec-head">
-      <span class="sec-num">04</span>
-      <div><h2>3D 模型展示</h2><p class="sub sec-sub">Interactive 3D graben block model — built from verified profile parameters</p></div>
-    </div>
-    <p class="sec-intro">課程指南的期末網站包含「3D 模型展示」。這裡的模型是依探勘作業一已驗證的剖面參數重建的<b>數位示意塊體</b>：三條斷層（F1 9.71 km、F2 13.59 km、F3 19.7 km）圍出地塹，基盤深度鏈 1.00→2.05→1.66→1.34 km，異常體 1（安山岩侵入體，球心 1.87 km、R 1.56 km）與異常體 4（石灰岩，球心 1.31 km、R 0.89 km）依原參數定位；同一模型同時擬合重力（RMS 0.19 mGal）與磁力（RMS 8.2 nT）。斷層傾角未定，模型以直立階梯近似並已標示；這不是實體列印模型，實體照片若有可再補上對照。</p>
-    <div class="model-grid">
-      <div>
-        <div class="model-frame-wrap">
-          <iframe class="model-frame" src="model3d/index.html" title="互動 3D 地塹塊體模型" loading="lazy"></iframe>
-        </div>
-        <p class="small mt-8">操作：拖曳旋轉、滾輪縮放；三個視角（斜視立體／剖面正面／俯視平面）、垂直誇張與分層展開都在模型頁內。發表時建議全螢幕開啟：<a class="link-arrow" href="model3d/index.html">開啟 3D 模型全頁 →</a>（含 30 秒中英講稿與問答）。</p>
-      </div>
-      <aside class="model-side">
-        <div class="card tape">
-          <h3>怎麼講（30 秒）</h3>
-          <ul class="fact-list">
-            <li>F1（9.71 km）讓東南側下陷 1.05 km；F2（13.59 km）抬升 0.39 km、F3（19.7 km）再抬升 0.32 km，三條斷層圍出地塹。</li>
-            <li>基盤深度鏈 1.00 → 2.05 → 1.66 → 1.34 km，左端正好接上鑽井 W1 的 1.00 km。</li>
-            <li><b>紅色球</b>：又重又磁的安山岩／玄武岩侵入體（球心 1.87 km、R 1.56 km）；<b>綠色球</b>：只重不磁的石灰岩（球心 1.31 km、R 0.89 km）。</li>
-            <li>同一模型同時擬合重力 RMS 0.19 mGal 與磁力 RMS 8.2 nT；兩張圖對照，才能把岩性分開。</li>
-          </ul>
-          <div class="callout green"><b>被問到傾角時誠實回答：</b>重磁只能定出基盤階梯的位置與落差，真正的傾角需要反射震測。</div>
-          <p class="small" style="margin:10px 0 0">數位示意塊體，非實體列印模型；斷層傾角未定，以直立階梯近似；異常 3？（西南角、只有磁力）剖面未經過，只在頂面以不確定區標示，沒有畫成定案球體。</p>
-          <div class="btn-row" style="margin-top:12px">
-            <a class="btn ocean small" href="model3d/index.html">開啟 3D 模型全頁 →</a>
-          </div>
-        </div>
-      </aside>
-    </div>
-
-    <h3 class="mt-20">靜態備援圖（投影或列印）</h3>
-    <p class="small" style="margin-bottom:10px">四張 3D 模型靜態圖：剖面、斜視、正面、俯視；點擊任何一張可放大檢視，方向鍵可前後切換。</p>
-    <div class="gallery">
-      <figure class="shot" style="grid-column:span 2">
-        <img src="assets/model3d-section.png" alt="P–P′ 地質剖面圖：地塹與階梯狀抬升，異常體 1 與 4" style="aspect-ratio:auto;object-fit:contain" data-lightbox data-caption="P–P′ 地質剖面（等比例，圓為球模型剖面）" loading="lazy">
-        <figcaption>P–P′ 剖面（等比例）</figcaption>
-      </figure>
-      <figure class="shot">
-        <img src="assets/model3d-oblique.png" alt="地塹 3D 塊體模型斜視圖" data-lightbox data-caption="3D 塊體斜視（垂直誇張約 1.4 倍）" loading="lazy">
-        <figcaption>斜視立體</figcaption>
-      </figure>
-      <figure class="shot">
-        <img src="assets/model3d-front.png" alt="地塹 3D 塊體模型正面圖（剖面方向）" data-lightbox data-caption="3D 塊體正面（剖面方向）" loading="lazy">
-        <figcaption>剖面正面</figcaption>
-      </figure>
-      <figure class="shot">
-        <img src="assets/model3d-plan.png" alt="地塹 3D 塊體模型俯視圖（頂面斷層跡線與剖面線）" data-lightbox data-caption="3D 塊體俯視（頂面斷層跡線與剖面線）" loading="lazy">
-        <figcaption>俯視平面</figcaption>
-      </figure>
-    </div>
-
-    <h3 class="mt-20">輔助展示 · 三張示意圖與講法</h3>
-    <div class="card flat">
-      <h4>輔助展示 A · P–P′ 深度鏈示意（探勘作業一）</h4>
-      <svg viewBox="0 0 900 210" role="img" aria-label="P–P′ 地質剖面示意圖：三條斷層圍出地塹，基盤深度 1.00、2.05、1.66、1.34 公里" style="width:100%;height:auto;background:#fbf3e1;border:1.5px dashed #d8c7a3;border-radius:12px;margin:8px 0 4px">
-        <text x="22" y="16" font-size="13.5" fill="#84735f">地表 · 剖面 P–P′（205 點）</text>
-        <rect x="20" y="22" width="860" height="8" rx="4" fill="#e3cda0"/>
-        <path d="M20 30 H860 V117 H808 V138 H564 V163 H408 V95 H20 Z" fill="#f6ead2" stroke="#c9b48c" stroke-width="1.2"/>
-        <path d="M20 95 H408 V163 H564 V138 H808 V117 H860 V198 H20 Z" fill="#b28a66" stroke="#6e5238" stroke-width="1.5"/>
-        <line x1="120" y1="30" x2="120" y2="95" stroke="#2e6e87" stroke-width="3.5" stroke-linecap="round"/>
-        <text x="132" y="74" font-size="13.5" font-weight="700" fill="#22566b">W1 鑽井 · 基盤 1.00 km</text>
-        <text x="214" y="112" font-size="13" fill="#84735f" text-anchor="middle">1.00</text>
-        <line x1="408" y1="30" x2="408" y2="163" stroke="#b54a32" stroke-width="3"/>
-        <line x1="564" y1="30" x2="564" y2="163" stroke="#b54a32" stroke-width="3"/>
-        <line x1="808" y1="30" x2="808" y2="138" stroke="#b54a32" stroke-width="3" stroke-dasharray="7 5"/>
-        <text x="408" y="52" font-size="14" font-weight="700" fill="#8e3522" text-anchor="middle" paint-order="stroke" stroke="#fbf3e1" stroke-width="4">F1</text>
-        <text x="564" y="52" font-size="14" font-weight="700" fill="#8e3522" text-anchor="middle" paint-order="stroke" stroke="#fbf3e1" stroke-width="4">F2</text>
-        <text x="808" y="52" font-size="14" font-weight="700" fill="#8e3522" text-anchor="middle" paint-order="stroke" stroke="#fbf3e1" stroke-width="4">F3</text>
-        <text x="486" y="186" font-size="15" font-weight="700" fill="#fff8ea" text-anchor="middle">地塹 · 2.05 km</text>
-        <text x="686" y="160" font-size="15" font-weight="700" fill="#fff8ea" text-anchor="middle">1.66 km</text>
-        <text x="836" y="140" font-size="15" font-weight="700" fill="#fff8ea" text-anchor="middle">1.34 km</text>
-        <text x="486" y="76" font-size="13" fill="#84735f" text-anchor="middle">基盤深度鏈 1.00 → 2.05 → 1.66 → 1.34 km</text>
-      </svg>
-      <p class="small"><b>怎麼講：</b>三條斷層圍出地塹，基盤深度鏈 1.00→2.05→1.66→1.34 km，左端與鑽井 W1 的 1.00 km 接上；同一模型同時擬合重力（RMS 0.19 mGal）與磁力（RMS 8.2 nT）。此圖為依已驗證深度鏈繪製的示意圖，非原始剖面圖；異常體位置以「靜態備援圖」的剖面為準。</p>
-    </div>
-    <div class="card flat">
-      <h4>輔助展示 B · 校園震測雙層構造</h4>
-      <svg viewBox="0 0 900 190" role="img" aria-label="校園震測雙層構造示意圖：表土波速 326 公尺每秒，基盤深度 6.68 公尺、波速 2833 公尺每秒" style="width:100%;height:auto;background:#fbf3e1;border:1.5px dashed #d8c7a3;border-radius:12px;margin:8px 0 4px">
-        <text x="22" y="17" font-size="13.5" fill="#84735f">測線 46 m · 24 支檢波器（間距 2 m）· 12 個炮點</text>
-        <rect x="20" y="25" width="860" height="8" rx="4" fill="#e3cda0"/>
-        <rect x="20" y="33" width="860" height="67" fill="#f6ead2" stroke="#c9b48c" stroke-width="1.2"/>
-        <rect x="20" y="100" width="860" height="72" fill="#b28a66" stroke="#6e5238" stroke-width="1.5"/>
-        <g fill="#3e7b61">
-          <polygon points="60,27 53,17 67,17"/><polygon points="210,27 203,17 217,17"/><polygon points="360,27 353,17 367,17"/><polygon points="510,27 503,17 517,17"/><polygon points="660,27 653,17 667,17"/><polygon points="810,27 803,17 817,17"/>
-        </g>
-        <text x="42" y="76" font-size="19" font-weight="700" fill="#6e5238">表土 V₁ = 326 m/s</text>
-        <text x="42" y="144" font-size="19" font-weight="700" fill="#fff8ea">基盤 V₂ = 2,833 m/s</text>
-        <line x1="826" y1="36" x2="826" y2="98" stroke="#8e3522" stroke-width="2.2"/>
-        <line x1="818" y1="36" x2="834" y2="36" stroke="#8e3522" stroke-width="2.2"/>
-        <line x1="818" y1="98" x2="834" y2="98" stroke="#8e3522" stroke-width="2.2"/>
-        <text x="848" y="74" font-size="16" font-weight="700" fill="#8e3522" text-anchor="end">h = 6.68 m</text>
-        <text x="878" y="184" font-size="12.5" fill="#84735f" text-anchor="end">雙層模型示意 · 比例未依真實深度縮放</text>
-      </svg>
-      <p class="small"><b>怎麼講：</b>不鑽孔，只靠走時曲線的斜率與交會點（Xc = 15 m、tc = 0.046 s），就解出表土之下 6.68 m 處波速近九倍的堅硬基盤。此圖為雙層模型示意，比例未依真實深度縮放。</p>
-    </div>
-    <div class="card flat">
-      <h4>輔助展示 C · 紅海 A–B 剖面走廊（PyGMT）</h4>
-      <p style="font-size:16px;margin:6px 0 0">怎麼講：A–B 剖面線長 418 km（36°E→40°E、20°N），200 km 寬走廊內 18 筆地震集中在約 10 km 深的裂谷帶，70–700 km 完全無震。軸部中心暴露海洋地殼、兩側為大陸地殼過渡帶——這條剖面就是「紅海正在被拉開」的證據鏈：淺震＋新洋殼＋無班尼奧夫帶。</p>
-      <p class="small" style="margin:8px 0 0">P–P′ 地塹構造的立體版本已完成（本節上方互動模型）；這條紅海剖面之後若要立體化，可做成裂谷地形模型，講稿不用改。原始地圖請見作品一「PyGMT 紅海裂谷地圖」。</p>
-    </div>
-  </section>
-
-  <!-- ============================== 05 AI ============================== -->
-  <section id="ai">
-    <div class="sec-head">
-      <span class="sec-num">05</span>
-      <div><h2>AI 探究軌跡</h2><p class="sub sec-sub">How I questioned AI — and checked it with data</p></div>
-    </div>
-    <p class="sec-intro">課程評量最重視的不是答案，而是歷程：怎麼向 AI 提問、AI 說了什麼、有沒有提出懷疑、最後用什麼數據驗證。以下是整學期四個關鍵節點，右側附三張原始對話截圖（點擊可放大）。</p>
-    <div class="ai-layout">
-      <div class="ai-steps">
-        <div class="ai-step">
-          <span class="num">1</span>
-          <div><h3>驗證模型，而非抄答案</h3><p>板塊歷程中把原始模型「有逆衝斷層和變質岩就是聚合型交界」拿去問 AI。AI 用了「通常」「強烈指向」等不絕對的措辭——我同意這個修正，把模型改寫成有條件的版本，並反思：不能單靠一兩個現象定案。</p></div>
-        </div>
-        <div class="ai-step">
-          <span class="num">2</span>
-          <div><h3>提出懷疑：閉合差的陷阱</h3><p>重力作業中問 AI「後段多了 0.2 mGal 是為什麼」，得到漂移、高程、緯度、局部質量四個假說。但我寫下關鍵懷疑：改正後閉合差為零是定義使然，不是獨立驗證——再用尺度換算逐一檢驗假說。</p></div>
-        </div>
-        <div class="ai-step">
-          <span class="num">3</span>
-          <div><h3>追問原理：零長彈簧</h3><p>向 Gemini 追問重力儀的零長彈簧設計目的與布蓋異常的正負號（背斜為何是正的？斷層上盤為何是正的？），把儀器原理和探勘判釋接起來，而不是只背結論。</p></div>
-        </div>
-        <div class="ai-step">
-          <span class="num">4</span>
-          <div><h3>讓 AI 做工具，人做判斷</h3><p>請 AI 把重力作業做成手寫風米色互動網頁並附上對話紀錄；探勘作業則用附錄公式重算 205 個剖面點驗證 RMS。數字由資料說話，AI 負責呈現與計算。</p></div>
-        </div>
-      </div>
-      <div>
-        <p class="kicker" style="font-size:21px">AI 對話原始截圖 · 點擊放大</p>
-        <div class="screens stack">
-          <figure class="shot">
-            <img src="assets/ai-question.png" alt="AI 對話截圖：提問「後幾個測站觀測值量測到的值多了 0.2 mGal，是為甚麼」" data-lightbox data-caption="原始提問——先問「為什麼」，不問「答案是什麼」。" loading="lazy">
-            <figcaption>原始提問——先問「為什麼」，不問「答案是什麼」。</figcaption>
-          </figure>
-          <figure class="shot tall">
-            <img src="assets/ai-answer.png" alt="AI 回覆截圖：列出儀器漂移、高程偏低、緯度變化、局部質量分布四個常見原因" data-lightbox data-caption="AI 給的四個假說——之後逐一用本組數據與尺度換算檢驗。" loading="lazy">
-            <figcaption>AI 給的四個假說——之後逐一用本組數據與尺度換算檢驗。</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="assets/ai-web-prompt.png" alt="AI 對話截圖：請 AI 做手寫風米色網頁，包含實驗過程、儀器介紹、資料處理、心得與 AI 對話紀錄" data-lightbox data-caption="把探究歷程本身做成作品的一部分，附在網頁最後。" loading="lazy">
-            <figcaption>把探究歷程本身做成作品的一部分，附在網頁最後。</figcaption>
-          </figure>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================== 06 QUOTES ============================== -->
-  <section id="quotes">
-    <div class="sec-head">
-      <span class="sec-num">06</span>
-      <div><h2>中英金句</h2><p class="sub sec-sub">Bilingual lines for the final presentation</p></div>
-    </div>
-    <p class="sec-intro">期末要中英雙語發表。這三句是整學期的主線，發表開場與結尾都能用；點按鈕即可複製，貼上內容與卡片文字一致。</p>
-    <div class="notes-grid">
-      <article class="sticky-note reveal">
-        <span class="note-label">開場 · How do we know?</span>
-        <div id="quote-note1" style="display:flex;flex-direction:column;gap:8px;flex:1">
-          <h3>How do we know? What evidence supports this?</h3>
-          <p class="note-zh">我們怎麼知道地下是什麼？什麼證據支持這個主張？</p>
-        </div>
-        <p class="tiny" style="margin:0">——這是這門課每一週都在問的兩個問題。</p>
-        <button type="button" class="btn secondary small" data-copy-target="#quote-note1" data-copy-msg="已複製金句 ✓">複製金句</button>
-      </article>
-      <article class="sticky-note reveal">
-        <span class="note-label">主線 · 用證據理解地球</span>
-        <div id="quote-note2" style="display:flex;flex-direction:column;gap:8px;flex:1">
-          <h3>用資料與證據理解地球，並能以模型、程式、英文與網頁清楚表達。</h3>
-          <p class="note-zh"><span class="en-hand" style="font-size:1.35em">Understanding the Earth with data and evidence</span> — and expressing it clearly with models, code, English, and the web.</p>
-        </div>
-        <button type="button" class="btn secondary small" data-copy-target="#quote-note2" data-copy-msg="已複製金句 ✓">複製金句</button>
-      </article>
-      <article class="sticky-note reveal">
-        <span class="note-label">結尾 · Understanding is YOUR job</span>
-        <div id="quote-note3" style="display:flex;flex-direction:column;gap:8px;flex:1">
-          <h3><span class="en-hand" style="font-size:1.3em">AI can propose hypotheses, but understanding is YOUR job.</span></h3>
-          <p class="note-zh">AI 可以提出假說，但理解是自己的工作。</p>
-        </div>
-        <p class="tiny" style="margin:0">提出懷疑、用數據驗證，才是這學期真正帶走的東西。</p>
-        <button type="button" class="btn secondary small" data-copy-target="#quote-note3" data-copy-msg="已複製金句 ✓">複製金句</button>
-      </article>
-    </div>
-  </section>
-
-  <!-- ============================== 07 CHEATSHEET ============================== -->
-  <section id="cheatsheet">
-    <div class="sec-head">
-      <span class="sec-num">07</span>
-      <div><h2>發表當天速查</h2><p class="sub sec-sub">Presentation-day cheat sheet — tap to copy</p></div>
-    </div>
-    <p class="sec-intro">開場、結尾、兩題老師最可能問的問題、缺件誠實回答——五張卡照著唸就能用，每張都可一鍵複製，複製內容與畫面文字完全一致。</p>
-    <div class="cheats">
-      <details class="cheat" open>
-        <summary><span class="cheat-no">1</span>開場 30 秒｜中英開場講稿</summary>
-        <div class="cheat-body">
-          <p id="cheat-open">大家好，我是陳傳恩。這學期我用五份作品回答同一個問題：我們怎麼知道地下是什麼？從紅海裂谷、校園震測，到重力與重磁反演，每個結論我都附上主張、證據與推理，也會誠實說明還缺什麼。 Hello, I am Chuan-En Chen. This semester, five works answer one question: how do we know what lies beneath us? From the Red Sea Rift and the campus seismic survey to gravity and magnetic inversion, every claim comes with evidence and reasoning — and I will be honest about what is still missing.</p>
-          <button type="button" class="btn secondary small" data-copy-target="#cheat-open" data-copy-msg="已複製開場講稿 ✓">複製開場講稿</button>
-        </div>
-      </details>
-      <details class="cheat">
-        <summary><span class="cheat-no">2</span>結尾一句｜收尾金句</summary>
-        <div class="cheat-body">
-          <p id="cheat-close">AI can propose hypotheses, but understanding is YOUR job. AI 可以提出假說，但理解是自己的工作。提出懷疑、用數據驗證，才是這學期真正帶走的東西。謝謝大家。</p>
-          <button type="button" class="btn secondary small" data-copy-target="#cheat-close" data-copy-msg="已複製結尾金句 ✓">複製結尾金句</button>
-        </div>
-      </details>
-      <details class="cheat">
-        <summary><span class="cheat-no">3</span>老師問答 1｜閉合差歸零，為什麼不是獨立驗證？</summary>
-        <div class="cheat-body">
-          <p id="cheat-qa1">因為漂移率 k 本來就是用起點 0 與回測點 0′ 兩點定義出來的，改正後 0′ 必然歸零，那是定義的結果，不是新的證據。真正的品質證據是改正前的閉合差只有 +0.00424 mGal、平均標準差 0.00485 mGal——量測本身夠穩，漂移改正才站得住。</p>
-          <button type="button" class="btn secondary small" data-copy-target="#cheat-qa1" data-copy-msg="已複製問答要點 ✓">複製問答要點</button>
-        </div>
-      </details>
-      <details class="cheat">
-        <summary><span class="cheat-no">4</span>老師問答 2｜後段多 0.2 mGal，最可能是什麼原因？</summary>
-        <div class="cheat-body">
-          <p id="cheat-qa2">先檢查尺度：0.2 mGal 是本組閉合差的 47 倍，不是小噪聲。逐一換算後，高程低約 0.65 m（自由空間梯度 −0.3086 mGal/m）最合理；緯度變化需要約 250 km 的南北距離，校園測線不可能；儀器漂移或跳動、局部質量分布則是其次要排查的。而且本組資料實際上沒有這個偏移，0→26 改正後是下降 0.18321 mGal。</p>
-          <button type="button" class="btn secondary small" data-copy-target="#cheat-qa2" data-copy-msg="已複製問答要點 ✓">複製問答要點</button>
-        </div>
-      </details>
-      <details class="cheat">
-        <summary><span class="cheat-no">5</span>缺件回答｜被問到缺件時，誠實這樣說</summary>
-        <div class="cheat-body">
-          <p id="cheat-missing">老師，這幾件我先主動說明：重力逐站原始 xlsx 目前不在我手邊，所以我只呈現已驗證的彙總數字與 0、2、26、0′ 錨點，沒有補造逐站值，補上原檔就能加入完整 15 列逐站表與真實剖面；震測 5 頁手寫筆記圖檔也待補，推導鏈先以文字版呈現；探勘作業一報告已定稿（8 頁，模型雙場擬合達標，完整 PDF 附在本站）；3D 展示我用已驗證的剖面參數重建了數位塊體模型（第 04 節，可互動操作），斷層傾角未定、以直立階梯近似，實體列印照片若有可再補上對照。</p>
-          <button type="button" class="btn secondary small" data-copy-target="#cheat-missing" data-copy-msg="已複製回答範本 ✓">複製回答範本</button>
-        </div>
-      </details>
-    </div>
-  </section>
-
-  <!-- ============================== 08 MISSING ============================== -->
-  <section id="missing">
-    <div class="sec-head">
-      <span class="sec-num">08</span>
-      <div><h2>缺件清單</h2><p class="sub sec-sub">Still missing — honest gaps, not hidden ones</p></div>
-    </div>
-    <p class="sec-intro">上線前還差兩件。探勘作業一報告已定稿（8 頁，PDF 與 Word 附在本站）；指南要求的「3D 模型展示」已以數位塊體模型完成（第 04 節），實體列印照片屬可選補件。列出缺件不是扣分，而是讓發表時被問到能誠實回答：缺什麼、影響什麼、補上後能多做什麼。</p>
-    <div class="status-board">
-      <div class="status-card">
-        <span class="st-icon" aria-hidden="true">!</span>
-        <div>
-          <b>重力逐站原始資料 xlsx <span class="tag red">優先補</span></b>
-          <p><b>缺什麼：</b>「地物重力測勘資料處理.xlsx」原檔（上傳的 Excel 是另一份剖面重磁試算）。<br><b>影響：</b>重力網頁與影片目前只用已驗證的彙總數字與 0、2、26、0′ 錨點，沒有捏造逐站值。<br><b>補上後：</b>可加入完整 15 列逐站表與真實剖面。</p>
-        </div>
-      </div>
-      <div class="status-card">
-        <span class="st-icon" aria-hidden="true">!</span>
-        <div>
-          <b>震測 5 頁手寫筆記圖檔</b>
-          <p><b>缺什麼：</b>震測報告引用的 notes/ 五張筆記圖（波形挑選、V₁/V₂/h 計算、司乃耳定律、走時推導、層厚求解）不在上傳檔案中。<br><b>影響：</b>推導鏈目前以文字版呈現，缺手寫原稿的歷程證據。<br><b>補上後：</b>可做成可放大檢視的筆記圖庫，正好對應「歷程佔 50%」的評量重點。</p>
-        </div>
-      </div>
-      <div class="status-card done">
-        <span class="st-icon" aria-hidden="true">✓</span>
-        <div>
-          <b>探勘作業一報告定稿（已完成） <span class="tag green">8 頁</span></b>
-          <p>8 頁定稿：六個異常描述表、三條斷層與地塹判釋、異常體岩性依據、標註版圖 2／圖 3、P–P′ 地質剖面、雙場驗證與殘差、把握程度與鑽井建議。<a href="exploration/exploration-assignment1-final.pdf">看 PDF</a> · <a href="exploration/exploration-assignment1-final.docx">Word 版</a>。學號已填（U11410029）；交件前只剩一個小檢查：開 Excel 截比較圖與 RMS 對照一次。</p>
-        </div>
-      </div>
-      <div class="status-card done">
-        <span class="st-icon" aria-hidden="true">✓</span>
-        <div>
-          <b>3D 模型展示（指南要求，數位模型已完成）</b>
-          <p>完成方式：第 04 節已建互動 3D 地塹塊體模型，依已驗證剖面參數（F1–F3、深度鏈、異常體 1 與 4）重建，可拖曳旋轉與切換視角，並附靜態剖面圖備援。誠實界線：這是數位示意塊體、非實體列印模型，斷層傾角未定以直立階梯近似。可選補件：若小組有 3D 列印照片或 STL 檔，補進第 04 節與數位模型對照即可。</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================== 09 FINALE ============================== -->
-  <section id="finale">
-    <div class="sec-head">
-      <span class="sec-num">09</span>
-      <div><h2>發表準備</h2><p class="sub sec-sub">W15–W16 final checklist</p></div>
-    </div>
-    <div class="card">
-      <h3>上線前最後檢查</h3>
-      <p>課程指南寫明 W15–W16 每組公開上線 GitHub Pages、進行中英雙語海報與口頭發表。對照指南的要求，目前進度如下：</p>
-      <ul class="checklist">
-        <li>研究問題與 CER 論證：五份作品皆已整理（本頁第 02 節）</li>
-        <li>PyGMT 實測地圖：紅海地形、震央與剖面圖完成</li>
-        <li>AI 提問與驗證軌跡：四個節點＋原始截圖（本頁第 05 節）</li>
-        <li>中英雙語表達：金句與各作品英文主張備妥（本頁第 06 節）</li>
-        <li>發表模式五步走位＋當天速查備妥（頁首按鈕與第 07 節）</li>
-        <li>五份作品詳情已可在本頁展開檢視（第 02 節各卡「詳情檢視」）</li>
-        <li>探勘報告學號已填（U11410029）</li>
-        <li>3D 模型展示：互動數位塊體模型已建於第 04 節（實體列印照片可選補件）</li>
-        <li>全檔案統整影片：20 章 11:36 已上站（第 03 節，含章節、字幕與逐字稿）</li>
-        <li class="todo">補齊兩件缺件（重力 xlsx、震測筆記圖）</li>
-        <li class="todo">探勘報告與 Excel 比較圖對照一次</li>
-        <li class="todo">若要對外分享，把整站掛上 GitHub Pages 並實際點開影片、字幕與各專頁檢查一次</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- ============================== 10 FILES ============================== -->
-  <section id="files">
-    <div class="sec-head">
-      <span class="sec-num">10</span>
-      <div><h2>全檔案索引</h2><p class="sub sec-sub">Every file in this folder — one static site, no build step</p></div>
-    </div>
-    <p class="sec-intro">這個資料夾裡的每一個檔案都已連進網站：主頁、作品專頁、統整影片、封面、字幕、逐字稿、章節表、探勘報告 PDF／DOCX、AI 對話截圖、重磁驗證圖與四張 3D 靜態圖。全部使用相對路徑，可直接部署到 GitHub Pages。</p>
-    <div class="files-grid">
-      <div class="file-group">
-        <h3><span class="tag red">頁面</span>主頁與共用資源</h3>
-        <ul class="file-list">
-          <li><a href="index.html"><code>index.html</code></a> <span>— 主頁：學期總覽、五份作品 CER、影片、3D、AI 軌跡、速查、缺件與檔案索引</span></li>
-          <li><a href="gravity/index.html"><code>gravity/index.html</code></a> <span>— 重力作業十二專頁：實驗過程、儀器、資料處理、漂移改正小算盤與 AI 對話</span></li>
-          <li><a href="model3d/index.html"><code>model3d/index.html</code></a> <span>— 互動 3D 地塹塊體模型：拖曳、縮放、三視角、垂直誇張與分層展開</span></li>
-          <li><a href="video/index.html"><code>video/index.html</code></a> <span>— 影片專頁：播放器、20 章跳轉、字幕開關、速度與逐字稿</span></li>
-          <li><a href="assets/site.css"><code>assets/site.css</code></a> <span>— 全站共用米色手寫風樣式</span></li>
-          <li><a href="assets/site.js"><code>assets/site.js</code></a> <span>— 共用互動：發表模式、複製、燈箱、章節同步與篩選</span></li>
-          <li><a href=".nojekyll"><code>.nojekyll</code></a> <span>— 讓 GitHub Pages 直接提供靜態檔案</span></li>
-          <li><a href="README.md"><code>README.md</code></a> <span>— 部署步驟、檔案結構、補件方式與資料誠實聲明</span></li>
-        </ul>
-      </div>
-      <div class="file-group">
-        <h3><span class="tag blue">影片</span>統整影片與字幕</h3>
-        <ul class="file-list">
-          <li><a href="video/geophysics-complete-web.mp4"><code>video/geophysics-complete-web.mp4</code></a> <span>— 11:36・20 章・1280×720・H.264 High＋AAC・faststart（約 40 MB）</span></li>
-          <li><a href="video/poster.jpg"><code>video/poster.jpg</code></a> <span>— 影片封面（1280×720，第一章投影片）</span></li>
-          <li><a href="video/subs.vtt"><code>video/subs.vtt</code></a> <span>— 中文字幕（WebVTT，隨旁白時間軸）</span></li>
-          <li><a href="video/transcript.txt"><code>video/transcript.txt</code></a> <span>— 20 章旁白逐字稿與來源檔案</span></li>
-          <li><a href="video/chapters.txt"><code>video/chapters.txt</code></a> <span>— 章節時間表（00:00–11:07）</span></li>
-        </ul>
-      </div>
-      <div class="file-group">
-        <h3><span class="tag gold">報告</span>探勘作業一報告定稿</h3>
-        <ul class="file-list">
-          <li><a href="exploration/exploration-assignment1-final.pdf"><code>exploration/exploration-assignment1-final.pdf</code></a> <span>— 8 頁定稿・學號 U11410029・可線上開啟</span></li>
-          <li><a href="exploration/exploration-assignment1-final.docx"><code>exploration/exploration-assignment1-final.docx</code></a> <span>— Word 可編輯版（可直接交）</span></li>
-        </ul>
-      </div>
-      <div class="file-group">
-        <h3><span class="tag green">AI</span>對話截圖</h3>
-        <ul class="file-list">
-          <li><a href="assets/ai-question.png"><code>assets/ai-question.png</code></a> <span>— 原始提問：「後幾個測站觀測值量測到的值多了 0.2 mGal，是為甚麼」</span></li>
-          <li><a href="assets/ai-answer.png"><code>assets/ai-answer.png</code></a> <span>— AI 回覆：漂移、高程、緯度、局部質量四個假說</span></li>
-          <li><a href="assets/ai-web-prompt.png"><code>assets/ai-web-prompt.png</code></a> <span>— 網頁需求提問：手寫風米色互動網頁與對話紀錄</span></li>
-        </ul>
-      </div>
-      <div class="file-group">
-        <h3><span class="tag plum">驗證</span>重磁驗證圖</h3>
-        <ul class="file-list">
-          <li><a href="assets/exploration-verify.png"><code>assets/exploration-verify.png</code></a> <span>— 剖面 P–P′ 模型驗證圖：觀測與計算重磁異常比較與殘差（RMS 0.19 mGal／8.2 nT）</span></li>
-        </ul>
-      </div>
-      <div class="file-group">
-        <h3><span class="tag red">3D</span>模型靜態圖（四視圖）</h3>
-        <ul class="file-list">
-          <li><a href="assets/model3d-section.png"><code>assets/model3d-section.png</code></a> <span>— P–P′ 地質剖面（等比例）</span></li>
-          <li><a href="assets/model3d-oblique.png"><code>assets/model3d-oblique.png</code></a> <span>— 3D 塊體斜視（垂直誇張約 1.4 倍）</span></li>
-          <li><a href="assets/model3d-front.png"><code>assets/model3d-front.png</code></a> <span>— 3D 塊體正面（剖面方向）</span></li>
-          <li><a href="assets/model3d-plan.png"><code>assets/model3d-plan.png</code></a> <span>— 3D 塊體俯視（頂面斷層跡線與剖面線）</span></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="site-footer">
-  <div class="footer-inner">
-    <div>
-      <span class="hand">地球物理通論 · 期末作品集</span>
-      <h3>陳傳恩（地生二）· 指導：陳達毅 博士</h3>
-      <p>臺北市立大學 · 地球環境暨生物資源學系。五份作品：PyGMT 紅海裂谷地圖、板塊構造探究歷程、校園淺層折射震測、重力測勘資料處理（作業十二）、探勘實習作業一。</p>
-      <div class="footer-links">
-        <a href="#timeline">時間軸</a>
-        <a href="#works">五份作品</a>
-        <a href="#video">統整影片</a>
-        <a href="#model3d">3D 模型</a>
-        <a href="#ai">AI 軌跡</a>
-        <a href="#cheatsheet">當天速查</a>
-        <a href="#files">檔案索引</a>
-        <a href="gravity/index.html">重力專頁</a>
-        <a href="model3d/index.html">3D 專頁</a>
-        <a href="video/index.html">影片專頁</a>
-      </div>
-    </div>
-    <div class="card flat" style="margin:0;padding:18px 20px">
-      <h3>資料誠實聲明</h3>
-      <p>本頁數字皆取自各作品原始檔案：PyGMT 紅海報告、板塊構造歷程（2026-09-30）、校園震測報告（2026-10-07）、重力作業十二彙總數字、探勘作業一重算結果。重力逐站原始 xlsx 不在手邊，僅標示 0、2、26、0′ 錨點，未捏造逐站值；缺件處已於缺件清單誠實標示。</p>
-      <p class="tiny" style="margin:8px 0 0">靜態網站・無需建置・相對路徑；部署到 GitHub Pages 的步驟見 <a href="README.md">README.md</a>。</p>
-    </div>
-  </div>
-</footer>
-
-<div id="present" class="present" role="dialog" aria-modal="true" aria-label="發表模式" aria-hidden="true"></div>
-<button type="button" class="to-top" aria-label="回到頁面頂端" title="回到頂端">↑</button>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+// Verified parameters (Exploration Assignment 1)
+var F=[{x:9.71,dl:1.00,dr:2.05,name:"F1",weak:false},{x:13.59,dl:2.05,dr:1.66,name:"F2",weak:false},{x:19.7,dl:1.66,dr:1.34,name:"F3",weak:true}];
+var BLOCKS=[{x0:0,x1:9.71,d:1.00},{x0:9.71,x1:13.59,d:2.05},{x0:13.59,x1:19.7,d:1.66},{x0:19.7,x1:21,d:1.34}];
+var BODIES=[{x:3.19,z:1.87,R:1.56,color:"#b23a2e",dark:"#7d241a",name:"異常體 1 安山岩侵入體",sub:"球心 1.87 · R 1.56 km"},
+            {x:11.86,z:1.31,R:0.89,color:"#2e7d6b",dark:"#1c4f43",name:"異常體 4 石灰岩",sub:"球心 1.31 · R 0.89 km"}];
+var XMAX=21,Y0=6,YMAX=12,ZMAX=3.6,CX=10.5,CY=9;
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var az=-0.62,el=0.42,scale=30,ve=1.4,explode=0;
+var target=null;
+function proj(x,y,z){
+  var dx=x-CX,dy=y-CY;
+  var xr=dx*Math.cos(az)-dy*Math.sin(az);
+  var yr=dx*Math.sin(az)+dy*Math.cos(az);
+  var sx=cv.width/2+xr*scale;
+  var sy=cv.height/2+yr*scale*Math.sin(el)+(z*ve)*scale*Math.cos(el)-40;
+  return [sx,sy,yr];
+}
+function poly(pts,fill,stroke,lw,dash){
+  ctx.beginPath();
+  pts.forEach(function(p,i){var s=proj(p[0],p[1],p[2]); if(i===0)ctx.moveTo(s[0],s[1]); else ctx.lineTo(s[0],s[1]);});
+  ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1.2;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([]);}
+}
+function line(pts,stroke,lw,dash){
+  ctx.beginPath();
+  pts.forEach(function(p,i){var s=proj(p[0],p[1],p[2]); if(i===0)ctx.moveTo(s[0],s[1]); else ctx.lineTo(s[0],s[1]);});
+  ctx.strokeStyle=stroke;ctx.lineWidth=lw||1.5;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([]);
+}
+function label(x,y,z,text,color,align,dy){
+  if(!document.getElementById("tLabel").checked)return;
+  var s=proj(x,y,z);
+  ctx.font="bold 14px 'Noto Sans TC',sans-serif";ctx.textAlign=align||"center";
+  ctx.fillStyle="rgba(251,246,234,0.85)";
+  var w=ctx.measureText(text).width;
+  var lx=(align==="left")?s[0]:(align==="right")?s[0]-w:s[0]-w/2;
+  ctx.fillRect(lx-3,s[1]+(dy||0)-13,w+6,18);
+  ctx.fillStyle=color;ctx.fillText(text,s[0],s[1]+(dy||0));
+}
+function drawSphere(b){
+  var s=proj(b.x,Y0,b.z);
+  var rx=b.R*scale, ry=b.R*scale*(0.55+0.45*Math.cos(el));
+  var g=ctx.createRadialGradient(s[0]-rx*0.35,s[1]-ry*0.35,rx*0.1,s[0],s[1],rx*1.15);
+  g.addColorStop(0,"#ffffff");g.addColorStop(0.25,b.color);g.addColorStop(1,b.dark);
+  ctx.beginPath();ctx.ellipse(s[0],s[1],rx,ry,0,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle=b.dark;ctx.lineWidth=1.6;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(s[0],s[1],rx*0.45,ry,0,0,Math.PI*2);ctx.strokeStyle="rgba(255,255,255,0.35)";ctx.lineWidth=1;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(s[0],s[1],rx,ry*0.45,0,0,Math.PI*2);ctx.stroke();
+}
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  var up=explode*0.9, down=explode*0.35; // sediment lifts, basement sinks slightly
+  var showFault=document.getElementById("tFault").checked;
+  var showBody=document.getElementById("tBody").checked;
+  var showWell=document.getElementById("tWell").checked;
+  var showTop=document.getElementById("tTop").checked;
+  // back face (y=YMAX) basement
+  BLOCKS.forEach(function(b){
+    poly([[b.x0,YMAX,b.d+down],[b.x1,YMAX,b.d+down],[b.x1,YMAX,ZMAX+down],[b.x0,YMAX,ZMAX+down]],"rgba(138,90,59,0.5)");
+    poly([[b.x0,YMAX,0-up],[b.x1,YMAX,0-up],[b.x1,YMAX,b.d-down*0+down*0],[b.x0,YMAX,b.d]],"rgba(232,220,192,0.35)");
+  });
+  // basement top stepped surface
+  var tops=["#b08968","#7f5539","#9c6644","#a98467"];
+  BLOCKS.forEach(function(b,i){
+    poly([[b.x0,Y0,b.d+down],[b.x1,Y0,b.d+down],[b.x1,YMAX,b.d+down],[b.x0,YMAX,b.d+down]],tops[i],"rgba(61,39,22,0.35)",1);
+  });
+  // fault risers (top surface steps)
+  if(showFault)F.forEach(function(f){
+    poly([[f.x,Y0,Math.min(f.dl,f.dr)+down],[f.x,YMAX,Math.min(f.dl,f.dr)+down],[f.x,YMAX,Math.max(f.dl,f.dr)+down],[f.x,Y0,Math.max(f.dl,f.dr)+down]],f.weak?"rgba(192,57,43,0.18)":"rgba(192,57,43,0.30)","#c0392b",1.4,f.weak?[6,4]:[]);
+  });
+  // side faces
+  [[0,1.00],[XMAX,1.34]].forEach(function(sd){
+    poly([[sd[0],Y0,sd[1]+down],[sd[0],YMAX,sd[1]+down],[sd[0],YMAX,ZMAX+down],[sd[0],Y0,ZMAX+down]],"rgba(138,90,59,0.65)");
+    poly([[sd[0],Y0,0-up],[sd[0],YMAX,0-up],[sd[0],YMAX,sd[1]],[sd[0],Y0,sd[1]]],"rgba(232,220,192,0.5)");
+  });
+  // cut face y=Y0: basement then sediment
+  BLOCKS.forEach(function(b){
+    poly([[b.x0,Y0,b.d+down],[b.x1,Y0,b.d+down],[b.x1,Y0,ZMAX+down],[b.x0,Y0,ZMAX+down]],"rgba(138,90,59,0.88)");
+  });
+  BLOCKS.forEach(function(b){
+    poly([[b.x0,Y0,0-up],[b.x1,Y0,0-up],[b.x1,Y0,b.d],[b.x0,Y0,b.d]],"rgba(232,220,192,0.55)","rgba(122,106,85,0.4)",1);
+  });
+  // basement top edge on cut face
+  BLOCKS.forEach(function(b){line([[b.x0,Y0,b.d+down],[b.x1,Y0,b.d+down]],"#3d2716",2);});
+  // spheres (front hemispheres protrude from cut face)
+  if(showBody)BODIES.forEach(drawSphere);
+  // fault lines on cut face
+  if(showFault)F.forEach(function(f){
+    line([[f.x,Y0,Math.min(f.dl,f.dr)],[f.x,Y0,Math.max(f.dl,f.dr)]],"#c0392b",3,f.weak?[6,4]:[]);
+    line([[f.x,Y0,Math.max(f.dl,f.dr)],[f.x,Y0,Math.max(f.dl,f.dr)+0.5]],"#c0392b",1.4,[4,3]);
+  });
+  // wells
+  if(showWell){
+    line([[6.5,Y0,0-up],[6.5,Y0,1.00]],"#1f3a5f",3);
+    line([[11.86,Y0,0-up],[11.86,Y0,2.05]],"#1f3a5f",2.4,[6,4]);
+  }
+  // top surface
+  if(showTop){
+    poly([[0,Y0,0-up],[XMAX,Y0,0-up],[XMAX,YMAX,0-up],[0,YMAX,0-up]],"rgba(232,220,192,0.30)","rgba(122,106,85,0.6)",1.2);
+    if(showFault)F.forEach(function(f){line([[f.x,Y0,0-up],[f.x,YMAX,0-up]],"#c0392b",2,f.weak?[6,4]:[]);});
+    line([[0,Y0,0-up],[XMAX,Y0,0-up]],"#333333",2);
+    // anomaly 3? uncertain zone (schematic, SW corner of top face)
+    var c=proj(1.6,YMAX-1.2,0-up);
+    ctx.beginPath();ctx.ellipse(c[0],c[1],34,16,0,0,Math.PI*2);ctx.strokeStyle="#7d3c98";ctx.lineWidth=1.6;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);
+  }
+  // labels
+  if(showFault)F.forEach(function(f){label(f.x,Y0,0-up-0.15,f.name+" "+f.x+" km"+(f.weak?"（約束弱）":""),"#c0392b","center",-6);});
+  if(showBody)BODIES.forEach(function(b){label(b.x,Y0,b.z,b.name,b.color,"center",-b.R*scale-8);label(b.x,Y0,b.z,b.sub,b.color,"center",b.R*scale+18);});
+  if(showWell){label(6.5,Y0,0-up,"W1 基盤 1.00 km","#1f3a5f","center",-8);label(11.86,Y0,0-up,"D1 建議鑽井","#1f3a5f","left",-8);}
+  label(10.3,Y0,2.05+down,"地塹 2.05","#3d2716","center",16);
+  label(16.6,Y0,1.66+down,"1.66","#3d2716","center",16);
+  label(20.3,Y0,1.34+down,"1.34","#3d2716","center",16);
+  if(showTop)label(1.6,YMAX-1.2,0-up,"異常 3？剖面外","#7d3c98","center",-12);
+  // axes note
+  ctx.font="13px 'Noto Sans TC',sans-serif";ctx.textAlign="left";ctx.fillStyle="#7a6a55";
+  ctx.fillText("剖面 P–P′ 0 → 21 km（東南）· 深度 0–3.6 km · 垂直誇張 "+ve.toFixed(1)+"×",14,cv.height-12);
+}
+function animate(){
+  if(target){
+    az+=(target.az-az)*0.12; el+=(target.el-el)*0.12;
+    if(Math.abs(target.az-az)<0.002&&Math.abs(target.el-el)<0.002)target=null;
+    draw(); requestAnimationFrame(animate);
+  }
+}
+var views={oblique:{az:-0.62,el:0.42},front:{az:0,el:0.06},plan:{az:-0.62,el:1.25}};
+document.querySelectorAll("[data-view]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    document.querySelectorAll("[data-view]").forEach(function(b){b.classList.remove("on");});
+    btn.classList.add("on"); target=views[btn.getAttribute("data-view")]; animate();
+  });
+});
+var drag=null;
+cv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);target=null;});
+cv.addEventListener("pointermove",function(e){
+  if(!drag)return;
+  az+=(e.clientX-drag.x)*0.008; el+=(e.clientY-drag.y)*0.006;
+  el=Math.max(0.03,Math.min(1.35,el)); az=Math.max(-1.3,Math.min(0.5,az));
+  drag={x:e.clientX,y:e.clientY}; draw();
+});
+cv.addEventListener("pointerup",function(){drag=null;});
+cv.addEventListener("wheel",function(e){e.preventDefault();scale*=e.deltaY<0?1.08:0.93;scale=Math.max(16,Math.min(60,scale));draw();},{passive:false});
+["tFault","tBody","tLabel","tWell","tTop"].forEach(function(id){document.getElementById(id).addEventListener("change",draw);});
+document.getElementById("ve").addEventListener("input",function(e){ve=parseFloat(e.target.value);document.getElementById("veVal").textContent=ve.toFixed(1)+"×";draw();});
+document.getElementById("explode").addEventListener("input",function(e){explode=parseFloat(e.target.value);document.getElementById("exVal").textContent=Math.round(explode*100)+"%";draw();});
+function copyFrom(id,btn){
+  var t=document.getElementById(id).textContent;
+  function done(){var o=btn.textContent;btn.textContent="已複製 ✓";setTimeout(function(){btn.textContent=o;},1600);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,done);}
+  else{var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);done();}
+}
+draw();
+</script>
 </body>
 </html>
