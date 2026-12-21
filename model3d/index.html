@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地塹 3D 塊體模型 · 探勘實習作業一</title>
+<meta name="description" content="依已驗證剖面參數重建的互動 3D 地塹塊體模型：F1–F3、基盤深度鏈 1.00→2.05→1.66→1.34 km、異常體 1 與 4。">
+<style>
+:root{--bg:#f7f1e3;--card:#fffaf0;--ink:#2b2118;--mut:#7a6a55;--red:#b23a2e;--teal:#2e7d6b;--blue:#1f3a5f;--line:#d8c9a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.65}
+.wrap{max-width:1060px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:6px 0 2px}
+.sub{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;box-shadow:2px 3px 0 rgba(90,74,56,.08)}
+canvas{width:100%;height:auto;display:block;background:#fbf6ea;border:1.5px dashed var(--line);border-radius:10px;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px}
+.btn{border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer}
+.btn:hover{background:#f1e6cf}.btn.on{background:var(--ink);color:#fff}
+label.chk{font-size:14px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer}
+label.chk input{accent-color:var(--red)}
+.sl{display:flex;align-items:center;gap:6px;font-size:14px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 11px}
+input[type=range]{accent-color:var(--red);width:110px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:#f1e6cf}
+.note{border-left:5px solid var(--red);background:#fdf1ec;padding:10px 14px;border-radius:0 10px 10px 0}
+.script{background:#fbf6ea;border:1.5px dashed var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}
+.small{font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+img.fig{width:100%;border-radius:10px;border:1.5px solid var(--line)}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="small"><a href="../index.html">← 回期末作品集總覽</a> · 地球物理通論 · 探勘實習作業一</p>
+<h1>地塹 3D 塊體模型</h1>
+<p class="sub">Graben block model — 三條斷層圍出地塹，基盤深度鏈 1.00 → 2.05 → 1.66 → 1.34 km。拖曳旋轉、滾輪縮放，發表時可直接操作。</p>
+
+<div class="card">
+<canvas id="cv" width="1000" height="560" aria-label="互動 3D 地塹塊體模型"></canvas>
+<div class="controls">
+<button class="btn on" data-view="oblique">斜視立體</button>
+<button class="btn" data-view="front">剖面正面</button>
+<button class="btn" data-view="plan">俯視平面</button>
+<label class="chk"><input type="checkbox" id="tFault" checked> 斷層</label>
+<label class="chk"><input type="checkbox" id="tBody" checked> 異常體</label>
+<label class="chk"><input type="checkbox" id="tLabel" checked> 標籤</label>
+<label class="chk"><input type="checkbox" id="tWell" checked> 鑽井</label>
+<label class="chk"><input type="checkbox" id="tTop" checked> 頂面平面</label>
+<span class="sl">垂直誇張 <input type="range" id="ve" min="1" max="2.4" step="0.1" value="1.4"> <b id="veVal">1.4×</b></span>
+<span class="sl">分層展開 <input type="range" id="explode" min="0" max="1" step="0.05" value="0"> <b id="exVal">0%</b></span>
+</div>
+<p class="small">正面是 P–P′ 剖面切面（異常體球心在此切面上）；頂面呈現斷層跡線與剖面線，沿走向寬度為示意。斷層走向約 N15°E。</p>
+</div>
+
+<div class="note"><b>誠實標示：</b>這是依已驗證的二維剖面參數重建的<b>數位示意塊體</b>，不是實體列印模型。斷層傾角未定，模型以直立階梯近似；若之後有實體列印照片，可再補上對照。異常 3？（西南角、只有磁力）剖面未經過，只在頂面以虛線不確定區標示，沒有畫成定案球體。</div>
+
+<div class="grid">
+<div class="card">
+<h2>模型參數（全部來自驗證結果）</h2>
+<table>
+<tr><th>構造</th><th>剖面位置</th><th>深度／落差</th><th>說明</th></tr>
+<tr><td>F1</td><td>9.71 km</td><td>落差 1.05 km</td><td>東南側下陷，地塹西緣</td></tr>
+<tr><td>F2</td><td>13.59 km</td><td>落差 0.39 km</td><td>東南側抬升，地塹東緣</td></tr>
+<tr><td>F3</td><td>19.7 km</td><td>落差 0.32 km</td><td>再抬升，近剖面末端、約束弱</td></tr>
+<tr><td>基盤頂</td><td>—</td><td>1.00 → 2.05 → 1.66 → 1.34 km</td><td>左端與鑽井 W1 的 1.00 km 吻合</td></tr>
+<tr><td>異常體 1</td><td>3.19 km</td><td>球心 1.87 km，R 1.56 km，頂 0.31 km</td><td>安山岩／玄武岩侵入體：重力 +10 mGal、磁力 −121／+143 nT</td></tr>
+<tr><td>異常體 4</td><td>11.86 km</td><td>球心 1.31 km，R 0.89 km，頂 0.42 km</td><td>石灰岩：重力相對正、磁力近零</td></tr>
+<tr><td>擬合</td><td>205 點</td><td>重力 RMS 0.19 mGal · 磁力 RMS 8.2 nT</td><td>同一組形狀同時擬合雙場，皆低於門檻</td></tr>
+</table>
+</div>
+<div class="card">
+<h2>30 秒講稿（可複製）</h2>
+<div class="script"><p id="scriptZh">「這是把剖面參數立體化的地塹模型：F1 讓東南側下陷、F2 和 F3 再階梯抬升，基盤深度鏈 1.00、2.05、1.66、1.34 公里，左端正好接上鑽井 W1。紅色球是又重又磁的安山岩侵入體，綠色球是只重不磁的石灰岩。同一個模型同時擬合重力和磁力，RMS 分別是 0.19 mGal 和 8.2 nT。斷層傾角還沒定，所以模型用直立階梯近似，這是我們誠實保留的不確定性。」</p>
+<button class="btn" onclick="copyFrom('scriptZh',this)">複製中文講稿</button></div>
+<div class="script"><p id="scriptEn">“This block model turns our profile into 3D: F1 drops the southeast side down, F2 and F3 step it back up, and the basement chain — 1.00, 2.05, 1.66, 1.34 kilometres — ties exactly to well W1. The red body is heavy and magnetic, an andesite intrusion; the green one is heavy but non-magnetic, limestone. One model fits both gravity and magnetics. The fault dip is still unknown, so the steps are vertical — an honest uncertainty.”</p>
+<button class="btn" onclick="copyFrom('scriptEn',this)">複製英文講稿</button></div>
+<h2>老師可能問</h2>
+<p><b>Q：為什麼斷層畫成直立的？</b><br>A：重力與磁力只能定出基盤頂的階梯位置與落差，算不出傾角；傾角需要反射震測。模型把這一點標示出來，而不是假裝知道。</p>
+<p><b>Q：異常體 1 為什麼跨在兩層之間？</b><br>A：球心 1.87 km 深於西側基盤頂 1.00 km，但球頂 0.31 km 伸入沉積層，所以物性用等效值（Δρ +0.355、Δχ +0.023），換算後落在安山岩／玄武岩範圍。</p>
+<p><b>Q：F3 有把握嗎？</b><br>A：F3 在剖面 19.7 km、接近末端，東側平台未完全展開，落差與深度可以互相交換，是三條斷層中最不確定的一條，圖上以虛線標示。</p>
+</div>
+</div>
+
+<div class="card">
+<h2>靜態圖（投影或列印備援）</h2>
+<div class="grid">
+<figure><img class="fig" src="../assets/model3d-section.png" alt="P–P′ 地質剖面圖"><figcaption class="small">P–P′ 地質剖面（等比例，圓為球模型剖面）</figcaption></figure>
+<figure><img class="fig" src="../assets/model3d-oblique.png" alt="地塹 3D 塊體模型斜視圖"><figcaption class="small">3D 塊體斜視（垂直誇張約 1.4 倍）</figcaption></figure>
+</div>
+</div>
+<p class="small">數字來源：探勘實習作業一題目圖 1–4、物性表、鑽井 W1 與 Excel 模型參數；RMS 為附錄公式重算 205 點（交件前請再與 Excel 自身比較圖對照一次）。</p>
+</div>
+
+<script>
+"use strict";
+// Verified parameters (Exploration Assignment 1)
+var F=[{x:9.71,dl:1.00,dr:2.05,name:"F1",weak:false},{x:13.59,dl:2.05,dr:1.66,name:"F2",weak:false},{x:19.7,dl:1.66,dr:1.34,name:"F3",weak:true}];
+var BLOCKS=[{x0:0,x1:9.71,d:1.00},{x0:9.71,x1:13.59,d:2.05},{x0:13.59,x1:19.7,d:1.66},{x0:19.7,x1:21,d:1.34}];
+var BODIES=[{x:3.19,z:1.87,R:1.56,color:"#b23a2e",dark:"#7d241a",name:"異常體 1 安山岩侵入體",sub:"球心 1.87 · R 1.56 km"},
+            {x:11.86,z:1.31,R:0.89,color:"#2e7d6b",dark:"#1c4f43",name:"異常體 4 石灰岩",sub:"球心 1.31 · R 0.89 km"}];
+var XMAX=21,Y0=6,YMAX=12,ZMAX=3.6,CX=10.5,CY=9;
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var az=-0.62,el=0.42,scale=30,ve=1.4,explode=0;
+var target=null;
+function proj(x,y,z){
+  var dx=x-CX,dy=y-CY;
+  var xr=dx*Math.cos(az)-dy*Math.sin(az);
+  var yr=dx*Math.sin(az)+dy*Math.cos(az);
+  var sx=cv.width/2+xr*scale;
+  var sy=cv.height/2+yr*scale*Math.sin(el)+(z*ve)*scale*Math.cos(el)-40;
+  return [sx,sy,yr];
+}
+function poly(pts,fill,stroke,lw,dash){
+  ctx.beginPath();
+  pts.forEach(function(p,i){var s=proj(p[0],p[1],p[2]); if(i===0)ctx.moveTo(s[0],s[1]); else ctx.lineTo(s[0],s[1]);});
+  ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1.2;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([]);}
+}
+function line(pts,stroke,lw,dash){
+  ctx.beginPath();
+  pts.forEach(function(p,i){var s=proj(p[0],p[1],p[2]); if(i===0)ctx.moveTo(s[0],s[1]); else ctx.lineTo(s[0],s[1]);});
+  ctx.strokeStyle=stroke;ctx.lineWidth=lw||1.5;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([]);
+}
+function label(x,y,z,text,color,align,dy){
+  if(!document.getElementById("tLabel").checked)return;
+  var s=proj(x,y,z);
+  ctx.font="bold 14px 'Noto Sans TC',sans-serif";ctx.textAlign=align||"center";
+  ctx.fillStyle="rgba(251,246,234,0.85)";
+  var w=ctx.measureText(text).width;
+  var lx=(align==="left")?s[0]:(align==="right")?s[0]-w:s[0]-w/2;
+  ctx.fillRect(lx-3,s[1]+(dy||0)-13,w+6,18);
+  ctx.fillStyle=color;ctx.fillText(text,s[0],s[1]+(dy||0));
+}
+function drawSphere(b){
+  var s=proj(b.x,Y0,b.z);
+  var rx=b.R*scale, ry=b.R*scale*(0.55+0.45*Math.cos(el));
+  var g=ctx.createRadialGradient(s[0]-rx*0.35,s[1]-ry*0.35,rx*0.1,s[0],s[1],rx*1.15);
+  g.addColorStop(0,"#ffffff");g.addColorStop(0.25,b.color);g.addColorStop(1,b.dark);
+  ctx.beginPath();ctx.ellipse(s[0],s[1],rx,ry,0,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle=b.dark;ctx.lineWidth=1.6;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(s[0],s[1],rx*0.45,ry,0,0,Math.PI*2);ctx.strokeStyle="rgba(255,255,255,0.35)";ctx.lineWidth=1;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(s[0],s[1],rx,ry*0.45,0,0,Math.PI*2);ctx.stroke();
+}
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  var up=explode*0.9, down=explode*0.35; // sediment lifts, basement sinks slightly
+  var showFault=document.getElementById("tFault").checked;
+  var showBody=document.getElementById("tBody").checked;
+  var showWell=document.getElementById("tWell").checked;
+  var showTop=document.getElementById("tTop").checked;
+  // back face (y=YMAX) basement
+  BLOCKS.forEach(function(b){
+    poly([[b.x0,YMAX,b.d+down],[b.x1,YMAX,b.d+down],[b.x1,YMAX,ZMAX+down],[b.x0,YMAX,ZMAX+down]],"rgba(138,90,59,0.5)");
+    poly([[b.x0,YMAX,0-up],[b.x1,YMAX,0-up],[b.x1,YMAX,b.d-down*0+down*0],[b.x0,YMAX,b.d]],"rgba(232,220,192,0.35)");
+  });
+  // basement top stepped surface
+  var tops=["#b08968","#7f5539","#9c6644","#a98467"];
+  BLOCKS.forEach(function(b,i){
+    poly([[b.x0,Y0,b.d+down],[b.x1,Y0,b.d+down],[b.x1,YMAX,b.d+down],[b.x0,YMAX,b.d+down]],tops[i],"rgba(61,39,22,0.35)",1);
+  });
+  // fault risers (top surface steps)
+  if(showFault)F.forEach(function(f){
+    poly([[f.x,Y0,Math.min(f.dl,f.dr)+down],[f.x,YMAX,Math.min(f.dl,f.dr)+down],[f.x,YMAX,Math.max(f.dl,f.dr)+down],[f.x,Y0,Math.max(f.dl,f.dr)+down]],f.weak?"rgba(192,57,43,0.18)":"rgba(192,57,43,0.30)","#c0392b",1.4,f.weak?[6,4]:[]);
+  });
+  // side faces
+  [[0,1.00],[XMAX,1.34]].forEach(function(sd){
+    poly([[sd[0],Y0,sd[1]+down],[sd[0],YMAX,sd[1]+down],[sd[0],YMAX,ZMAX+down],[sd[0],Y0,ZMAX+down]],"rgba(138,90,59,0.65)");
+    poly([[sd[0],Y0,0-up],[sd[0],YMAX,0-up],[sd[0],YMAX,sd[1]],[sd[0],Y0,sd[1]]],"rgba(232,220,192,0.5)");
+  });
+  // cut face y=Y0: basement then sediment
+  BLOCKS.forEach(function(b){
+    poly([[b.x0,Y0,b.d+down],[b.x1,Y0,b.d+down],[b.x1,Y0,ZMAX+down],[b.x0,Y0,ZMAX+down]],"rgba(138,90,59,0.88)");
+  });
+  BLOCKS.forEach(function(b){
+    poly([[b.x0,Y0,0-up],[b.x1,Y0,0-up],[b.x1,Y0,b.d],[b.x0,Y0,b.d]],"rgba(232,220,192,0.55)","rgba(122,106,85,0.4)",1);
+  });
+  // basement top edge on cut face
+  BLOCKS.forEach(function(b){line([[b.x0,Y0,b.d+down],[b.x1,Y0,b.d+down]],"#3d2716",2);});
+  // spheres (front hemispheres protrude from cut face)
+  if(showBody)BODIES.forEach(drawSphere);
+  // fault lines on cut face
+  if(showFault)F.forEach(function(f){
+    line([[f.x,Y0,Math.min(f.dl,f.dr)],[f.x,Y0,Math.max(f.dl,f.dr)]],"#c0392b",3,f.weak?[6,4]:[]);
+    line([[f.x,Y0,Math.max(f.dl,f.dr)],[f.x,Y0,Math.max(f.dl,f.dr)+0.5]],"#c0392b",1.4,[4,3]);
+  });
+  // wells
+  if(showWell){
+    line([[6.5,Y0,0-up],[6.5,Y0,1.00]],"#1f3a5f",3);
+    line([[11.86,Y0,0-up],[11.86,Y0,2.05]],"#1f3a5f",2.4,[6,4]);
+  }
+  // top surface
+  if(showTop){
+    poly([[0,Y0,0-up],[XMAX,Y0,0-up],[XMAX,YMAX,0-up],[0,YMAX,0-up]],"rgba(232,220,192,0.30)","rgba(122,106,85,0.6)",1.2);
+    if(showFault)F.forEach(function(f){line([[f.x,Y0,0-up],[f.x,YMAX,0-up]],"#c0392b",2,f.weak?[6,4]:[]);});
+    line([[0,Y0,0-up],[XMAX,Y0,0-up]],"#333333",2);
+    // anomaly 3? uncertain zone (schematic, SW corner of top face)
+    var c=proj(1.6,YMAX-1.2,0-up);
+    ctx.beginPath();ctx.ellipse(c[0],c[1],34,16,0,0,Math.PI*2);ctx.strokeStyle="#7d3c98";ctx.lineWidth=1.6;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);
+  }
+  // labels
+  if(showFault)F.forEach(function(f){label(f.x,Y0,0-up-0.15,f.name+" "+f.x+" km"+(f.weak?"（約束弱）":""),"#c0392b","center",-6);});
+  if(showBody)BODIES.forEach(function(b){label(b.x,Y0,b.z,b.name,b.color,"center",-b.R*scale-8);label(b.x,Y0,b.z,b.sub,b.color,"center",b.R*scale+18);});
+  if(showWell){label(6.5,Y0,0-up,"W1 基盤 1.00 km","#1f3a5f","center",-8);label(11.86,Y0,0-up,"D1 建議鑽井","#1f3a5f","left",-8);}
+  label(10.3,Y0,2.05+down,"地塹 2.05","#3d2716","center",16);
+  label(16.6,Y0,1.66+down,"1.66","#3d2716","center",16);
+  label(20.3,Y0,1.34+down,"1.34","#3d2716","center",16);
+  if(showTop)label(1.6,YMAX-1.2,0-up,"異常 3？剖面外","#7d3c98","center",-12);
+  // axes note
+  ctx.font="13px 'Noto Sans TC',sans-serif";ctx.textAlign="left";ctx.fillStyle="#7a6a55";
+  ctx.fillText("剖面 P–P′ 0 → 21 km（東南）· 深度 0–3.6 km · 垂直誇張 "+ve.toFixed(1)+"×",14,cv.height-12);
+}
+function animate(){
+  if(target){
+    az+=(target.az-az)*0.12; el+=(target.el-el)*0.12;
+    if(Math.abs(target.az-az)<0.002&&Math.abs(target.el-el)<0.002)target=null;
+    draw(); requestAnimationFrame(animate);
+  }
+}
+var views={oblique:{az:-0.62,el:0.42},front:{az:0,el:0.06},plan:{az:-0.62,el:1.25}};
+document.querySelectorAll("[data-view]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    document.querySelectorAll("[data-view]").forEach(function(b){b.classList.remove("on");});
+    btn.classList.add("on"); target=views[btn.getAttribute("data-view")]; animate();
+  });
+});
+var drag=null;
+cv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);target=null;});
+cv.addEventListener("pointermove",function(e){
+  if(!drag)return;
+  az+=(e.clientX-drag.x)*0.008; el+=(e.clientY-drag.y)*0.006;
+  el=Math.max(0.03,Math.min(1.35,el)); az=Math.max(-1.3,Math.min(0.5,az));
+  drag={x:e.clientX,y:e.clientY}; draw();
+});
+cv.addEventListener("pointerup",function(){drag=null;});
+cv.addEventListener("wheel",function(e){e.preventDefault();scale*=e.deltaY<0?1.08:0.93;scale=Math.max(16,Math.min(60,scale));draw();},{passive:false});
+["tFault","tBody","tLabel","tWell","tTop"].forEach(function(id){document.getElementById(id).addEventListener("change",draw);});
+document.getElementById("ve").addEventListener("input",function(e){ve=parseFloat(e.target.value);document.getElementById("veVal").textContent=ve.toFixed(1)+"×";draw();});
+document.getElementById("explode").addEventListener("input",function(e){explode=parseFloat(e.target.value);document.getElementById("exVal").textContent=Math.round(explode*100)+"%";draw();});
+function copyFrom(id,btn){
+  var t=document.getElementById(id).textContent;
+  function done(){var o=btn.textContent;btn.textContent="已複製 ✓";setTimeout(function(){btn.textContent=o;},1600);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,done);}
+  else{var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);done();}
+}
+draw();
+</script>
+</body>
+</html>
